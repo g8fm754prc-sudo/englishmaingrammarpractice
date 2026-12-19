@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>英文文法 18 大重點互動練習（含國二下私中必考）</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    body {
+      font-family: "Inter", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+      background-color: #f4f6fb;
+      color: #1e293b;
+    }
+    .blank-slot {
+      display: inline-block;
+      min-width: 72px;
+      border-bottom: 2.5px solid #4f46e5;
+      color: #4f46e5;
+      font-weight: 700;
+      text-align: center;
+      padding: 0 6px;
+      margin: 0 3px;
+    }
+    .fade-in {
+      animation: fadeIn 0.22s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .option-btn:disabled {
+      cursor: default;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-20">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <button id="nav-home-btn" class="flex items-center gap-2 text-left group">
+        <span class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-lg shadow-sm group-hover:bg-indigo-700 transition">E</span>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">英文文法 18 大重點練習</h1>
+          <p class="text-xs text-slate-500 leading-tight hidden sm:block">老師筆記 + 國二下私中必考・180 題不重複題庫</p>
+        </div>
+      </button>
+      <div class="flex items-center gap-2">
+        <button id="nav-notes-btn" class="px-3 py-1.5 rounded-lg text-sm font-medium bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition">
+          📖 文法筆記
+        </button>
+        <button id="nav-wrong-btn" class="px-3 py-1.5 rounded-lg text-sm font-medium bg-rose-50 text-rose-700 hover:bg-rose-100 transition flex items-center gap-1.5">
+          <span>錯題本</span>
+          <span id="header-wrong-count" class="px-1.5 py-0.5 text-xs rounded-full bg-rose-600 text-white font-bold">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-6">
+    <!-- Toast -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-sm px-4 py-2.5 rounded-xl shadow-lg opacity-0 pointer-events-none transition-opacity duration-200"></div>
+
+    <!-- HOME VIEW -->
+    <section id="view-home" class="space-y-6 fade-in">
+      <!-- Progress Summary Card -->
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <p class="text-xs font-semibold text-indigo-600 uppercase tracking-wider">學習進度</p>
+            <h2 class="text-xl font-bold text-slate-900 mt-0.5">
+              已練習 <span id="stat-practiced" class="text-indigo-600">0</span> / <span id="stat-total">180</span> 題
+            </h2>
+            <p class="text-sm text-slate-500 mt-1">題目會自動記錄，在全部做完前不會重複出題。</p>
+          </div>
+          <div class="flex items-center gap-4">
+            <div class="text-center px-3 py-2 rounded-xl bg-emerald-50">
+              <div id="stat-accuracy" class="text-xl font-bold text-emerald-700">--%</div>
+              <div class="text-xs text-emerald-600">累積正確率</div>
+            </div>
+            <div class="text-center px-3 py-2 rounded-xl bg-rose-50">
+              <div id="stat-wrong" class="text-xl font-bold text-rose-700">0</div>
+              <div class="text-xs text-rose-600">待複習錯題</div>
+            </div>
+          </div>
+        </div>
+        <div class="mt-4 h-2.5 bg-slate-100 rounded-full overflow-hidden">
+          <div id="stat-progress-bar" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Quiz Settings Card -->
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-base font-bold text-slate-900">1. 選擇要練習的文法重點</h3>
+          <div class="flex flex-wrap gap-1.5">
+            <button id="select-all-btn" class="text-xs font-medium px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition">全選 (180題)</button>
+            <button id="select-core-btn" class="text-xs font-medium px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 transition">只選老師筆記 (①–⑨)</button>
+            <button id="select-ext-btn" class="text-xs font-medium px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 transition">只選國二下延伸 (⑩–⑱)</button>
+            <button id="clear-all-btn" class="text-xs font-medium px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition">清除</button>
+          </div>
+        </div>
+        <div id="topic-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+
+        <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-4">
+          <div class="space-y-1.5">
+            <h3 class="text-base font-bold text-slate-900">2. 每次題數</h3>
+            <div class="flex flex-wrap gap-2" id="count-options">
+              <button data-count="10" class="count-btn px-3.5 py-1.5 rounded-lg text-sm font-medium border border-indigo-600 bg-indigo-600 text-white transition">10 題</button>
+              <button data-count="20" class="count-btn px-3.5 py-1.5 rounded-lg text-sm font-medium border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition">20 題</button>
+              <button data-count="30" class="count-btn px-3.5 py-1.5 rounded-lg text-sm font-medium border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition">30 題</button>
+              <button data-count="all" class="count-btn px-3.5 py-1.5 rounded-lg text-sm font-medium border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition">全部未練</button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-2.5 w-full sm:w-auto">
+            <button id="start-quiz-btn" class="flex-1 sm:flex-none px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow-sm transition text-sm sm:text-base">
+              開始練習 →
+            </button>
+            <button id="reset-progress-btn" class="px-4 py-3 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-600 font-medium text-sm transition">
+              重置紀錄
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUIZ VIEW -->
+    <section id="view-quiz" class="hidden space-y-4 fade-in">
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <button id="quit-quiz-btn" class="text-sm font-medium text-slate-500 hover:text-slate-800 transition">← 結束返回</button>
+          <span class="h-4 w-px bg-slate-200"></span>
+          <span id="quiz-mode-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700">綜合練習</span>
+        </div>
+        <div class="flex items-center gap-4 text-sm font-semibold">
+          <span class="text-slate-600">第 <span id="quiz-current-idx" class="text-indigo-600">1</span> / <span id="quiz-total-idx">10</span> 題</span>
+          <span class="text-emerald-600">答對 <span id="quiz-score">0</span></span>
+          <span class="text-amber-600 hidden sm:inline">連對 <span id="quiz-streak">0</span></span>
+        </div>
+      </div>
+      <div class="h-2 bg-slate-200 rounded-full overflow-hidden">
+        <div id="quiz-progress-bar" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: 10%"></div>
+      </div>
+
+      <!-- Question Card -->
+      <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200/80 space-y-6">
+        <div class="flex items-center justify-between gap-2">
+          <span id="q-topic-tag" class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full bg-slate-100 text-slate-700"></span>
+          <button id="hint-toggle-btn" class="text-xs font-medium text-indigo-600 hover:text-indigo-800 transition">💡 看文法提示</button>
+        </div>
+
+        <div id="q-hint-box" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3 text-sm text-amber-900"></div>
+
+        <div class="space-y-2">
+          <p id="q-prompt" class="text-xl sm:text-2xl font-semibold text-slate-900 leading-relaxed"></p>
+          <p id="q-zh" class="text-sm text-slate-500"></p>
+        </div>
+
+        <!-- Options -->
+        <div id="q-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+        <!-- Feedback Box -->
+        <div id="q-feedback" class="hidden rounded-xl p-4 sm:p-5 border space-y-3 fade-in">
+          <div class="flex items-center justify-between gap-2">
+            <h4 id="fb-title" class="text-base font-bold"></h4>
+            <span id="fb-answer-pill" class="text-xs font-semibold px-2.5 py-1 rounded-full"></span>
+          </div>
+          <div id="fb-reason-wrap" class="space-y-1">
+            <p class="text-xs font-bold uppercase tracking-wide opacity-80">為什麼錯了 / 本題原因</p>
+            <p id="fb-reason" class="text-sm leading-relaxed"></p>
+          </div>
+          <div class="bg-white/80 rounded-lg p-3 border border-black/5 space-y-1">
+            <p class="text-xs font-bold text-indigo-700">💡 解題要點（老師筆記重點）</p>
+            <p id="fb-keypoint" class="text-sm text-slate-800 leading-relaxed"></p>
+          </div>
+          <div class="pt-1 flex justify-end">
+            <button id="next-q-btn" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm transition">
+              下一題 →
+            </button>
+          </div>
+        </div>
+        <p class="text-xs text-slate-400 text-center hidden sm:block">小技巧：可以用鍵盤 1–4（或 A–D）選擇答案，按 Enter 進入下一題</p>
+      </div>
+    </section>
+
+    <!-- SUMMARY VIEW -->
+    <section id="view-summary" class="hidden space-y-6 fade-in">
+      <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200/80 text-center space-y-3">
+        <div id="sum-emoji" class="text-5xl">🎉</div>
+        <h2 class="text-2xl font-bold text-slate-900">本回合練習完成！</h2>
+        <p id="sum-subtitle" class="text-slate-600"></p>
+        <div class="flex justify-center gap-6 pt-3">
+          <div>
+            <div id="sum-score" class="text-3xl font-extrabold text-indigo-600">0/10</div>
+            <div class="text-xs text-slate-500 mt-0.5">答對題數</div>
+          </div>
+          <div class="w-px bg-slate-200"></div>
+          <div>
+            <div id="sum-acc" class="text-3xl font-extrabold text-emerald-600">0%</div>
+            <div class="text-xs text-slate-500 mt-0.5">正確率</div>
+          </div>
+        </div>
+        <div class="flex flex-wrap justify-center gap-3 pt-4">
+          <button id="sum-retry-wrong-btn" class="hidden px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm transition">
+            重練本回合錯題
+          </button>
+          <button id="sum-next-batch-btn" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition">
+            繼續抽下一組
+          </button>
+          <button id="sum-home-btn" class="px-5 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 font-medium text-sm transition">
+            回首頁
+          </button>
+        </div>
+      </div>
+
+      <div id="sum-wrong-review" class="hidden bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80 space-y-4">
+        <h3 class="text-base font-bold text-rose-700">本回合錯題回顧</h3>
+        <div id="sum-wrong-list" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- NOTES VIEW -->
+    <section id="view-notes" class="hidden space-y-4 fade-in">
+      <div class="flex items-center justify-between">
+        <h2 class="text-xl font-bold text-slate-900">📖 18 大文法筆記總整理（老師筆記 + 國二下私中必考）</h2>
+        <button id="notes-back-btn" class="px-3.5 py-1.5 rounded-lg text-sm font-medium bg-white border border-slate-300 hover:bg-slate-50 transition">← 回練習</button>
+      </div>
+      <div id="notes-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- WRONG BANK VIEW -->
+    <section id="view-wrong" class="hidden space-y-4 fade-in">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-xl font-bold text-slate-900">錯題本</h2>
+          <p class="text-sm text-slate-500">答錯過的題目會自動存在這裡，重新練習答對後會自動移出。</p>
+        </div>
+        <div class="flex gap-2">
+          <button id="practice-wrong-all-btn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm transition">開始複習錯題</button>
+          <button id="wrong-back-btn" class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-sm font-medium transition">← 回首頁</button>
+        </div>
+      </div>
+      <div id="wrong-list-container" class="space-y-3"></div>
+    </section>
+  </main>
+
+  <!-- Confirm Modal (in-page, no window.confirm) -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl space-y-4">
+      <h3 class="text-lg font-bold text-slate-900">確定要重置所有練習紀錄嗎？</h3>
+      <p class="text-sm text-slate-600">已練習進度、正確率與錯題本都會清空，全部 180 題會重新開放練習。</p>
+      <div class="flex justify-end gap-2">
+        <button id="modal-cancel-btn" class="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 text-sm font-medium hover:bg-slate-50">取消</button>
+        <button id="modal-confirm-btn" class="px-4 py-2 rounded-lg bg-rose-600 text-white text-sm font-bold hover:bg-rose-700">確定重置</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const TOPICS = [
+      {
+        id: 'p1',
+        num: '①',
+        title: '感官動詞',
+        formula: '感官V + 受詞 + 原V / V-ing',
+        note: '常見感官動詞：see, watch, look at, hear, listen to, feel, notice。\n• + 原V：強調受詞「主動做整件事」或陳述事實。\n• + V-ing：強調受詞「正在做…」（進行中）。',
+        example: 'I saw Lily sing a song on stage. / We noticed a girl running on the street.'
+      },
+      {
+        id: 'p2',
+        num: '②',
+        title: "Let's 祈使句",
+        formula: "Let's + 原V / Let's not + 原V",
+        note: "• 肯定：Let's + 原形動詞（我們…吧！）\n• 否定：Let's not + 原形動詞（我們不要做…）。注意不可加 don't！",
+        example: "Let's go home. / Let's not be late."
+      },
+      {
+        id: 'p3',
+        num: '③',
+        title: '假設未來（If 條件句）',
+        formula: 'If + 現在簡單式, will + 原V',
+        note: '表達「未來可能發生的事」：\n• If 子句用「現在簡單式」（不可用 will！）\n• 主要子句用「will + 原V」。\n兩子句對調時，If 放中間不加逗號。',
+        example: 'If it rains tomorrow, we will stay home.'
+      },
+      {
+        id: 'p4',
+        num: '④',
+        title: 'lend 的用法',
+        formula: 'lend + 人 + 物 / lend + 物 + to + 人',
+        note: 'lend 意為「借出（給別人）」：\n• 雙賓結構：lend + 人 + 物\n• 介系詞結構：lend + 物 + to + 人（注意介系詞固定用 to！）',
+        example: 'Please lend me your pen. = Please lend your pen to me.'
+      },
+      {
+        id: 'p5',
+        num: '⑤',
+        title: 'There are 與序數',
+        formula: 'There are + 複數N / the + 序數 + 單數N',
+        note: '• 表示「有」：單數用 There is，複數用 There are + 複數名詞。\n• 序數前通常加 the：one → first, two → second, three → third（後面多接單數名詞）。',
+        example: 'There are twelve rooms. / the third room (第三間房間)'
+      },
+      {
+        id: 'p6',
+        num: '⑥',
+        title: 'take 與 spend 花時間',
+        formula: 'It takes + (人) + 時間 + to V / 人 + spend + 時間 + V-ing',
+        note: '表達「花（時間）做…」：\n• take (過去式 took)：常以 It 或事物當主詞，後面接「to + 原V」。\n• spend (過去式 spent)：一定要「人」當主詞，後面接「V-ing」。',
+        example: 'It took me an hour to clean. / I spent an hour cleaning.'
+      },
+      {
+        id: 'p7',
+        num: '⑦',
+        title: '被動語態',
+        formula: 'beV + p.p. (by + 動作者)',
+        note: '強調「被…」的動作，公式為「be 動詞 + 過去分詞 (p.p.)」。\n記得依主詞單複數與時態決定 be 動詞（am/is/are/was/were）。',
+        example: 'The classroom is cleaned by the students.'
+      },
+      {
+        id: 'p8',
+        num: '⑧',
+        title: 'look like 看起來像',
+        formula: 'look like + 名詞',
+        note: '• look like + 名詞（看起來像…）\n• look + 形容詞（看起來…，後面不可加 like！）',
+        example: 'She looks like a movie star.'
+      },
+      {
+        id: 'p9',
+        num: '⑨',
+        title: "It's adj for 人 to V",
+        formula: "It's + 形容詞 + for + 人 + to + 原V",
+        note: '表示「對某人來說，做某事是…的」。\n• 介系詞用 for + 受格代名詞（me, him, her, us, them）或名詞。\n• 後面接不定詞 to + 原形動詞。',
+        example: "It's important for us to sleep well."
+      },
+      {
+        id: 'p10',
+        group: 'ext',
+        num: '⑩',
+        title: '花費與借用混淆',
+        formula: 'cost/pay/spend/take & lend/borrow',
+        note: '• 花錢：事物 + cost + 人 + 錢；人 + pay + 錢 + for + 事物；人 + spend + 錢 + on + 名詞 / V-ing。\n• 借用：borrow（借入）+ 物 + from + 人；lend（借出）+ 物 + to + 人。',
+        example: 'The bike cost me NT$3,000. / I borrowed a book from Ken.'
+      },
+      {
+        id: 'p11',
+        group: 'ext',
+        num: '⑪',
+        title: '授與動詞 to vs for',
+        formula: 'give/send + 物 + to + 人 ｜ buy/make + 物 + for + 人',
+        note: '• 動作有「方向傳遞」用 to：give, send, show, write, lend, bring, teach。\n• 動作有「替某人做」用 for：buy, make, cook, get, find。',
+        example: 'She bought a gift for me. / He sent a card to her.'
+      },
+      {
+        id: 'p12',
+        group: 'ext',
+        num: '⑫',
+        title: '完整時態大集合',
+        formula: '現在進行 / 過去簡單 / 過去進行 / 未來式',
+        note: '抓時間副詞判斷時態：\n• now / Look! → be + V-ing（現在進行）\n• yesterday / ago → 動詞過去式\n• at 8 last night / when → was/were + V-ing（過去進行）\n• tomorrow / next week → will + V / be going to + V。',
+        example: 'I was studying at nine last night. / They are going to swim tomorrow.'
+      },
+      {
+        id: 'p13',
+        group: 'ext',
+        num: '⑬',
+        title: '動名詞 vs 不定詞',
+        formula: 'enjoy/finish/practice + V-ing ｜ want/plan/decide + to V',
+        note: '• 後面接 V-ing：enjoy, finish, practice, keep, mind, avoid, quit。\n• 後面接 to V：want, plan, decide, need, hope, agree, learn。\n• 介系詞後面一律接 V-ing！',
+        example: 'He finished reading the book. / We decided to go home early.'
+      },
+      {
+        id: 'p14',
+        group: 'ext',
+        num: '⑭',
+        title: '連綴動詞與副詞',
+        formula: 'look/sound/smell/taste/feel + adj ｜ 一般V + adv(-ly)',
+        note: '• 連綴動詞（看起來、聽起來、聞起來、吃起來、感覺）後面接「形容詞」（不可加 ly！）。\n• 一般動詞用「副詞」修飾（slowly, carefully, well）；注意 fast / hard / early 形容詞與副詞同形。',
+        example: 'The soup tastes delicious. / She sings well.'
+      },
+      {
+        id: 'p15',
+        group: 'ext',
+        num: '⑮',
+        title: '比較級與最高級',
+        formula: 'A + er/more + than + B ｜ the + est/most + 範圍',
+        note: '• 兩者比較用比較級 + than（可用 much/a lot/even 修飾比較級）。\n• 三者以上用 the + 最高級（in + 範圍 / of all）。\n• 原級比較：as + 原級 + as。不規則：good/well→better→best；bad→worse→worst。',
+        example: 'Tom is taller than Ken. / This is the best movie of the year.'
+      },
+      {
+        id: 'p16',
+        group: 'ext',
+        num: '⑯',
+        title: '介系詞與量詞',
+        formula: 'in/on/at ｜ by/on foot ｜ many/much/a few/a little',
+        note: '• 時間：in + 年/月/季節/早午晚；on + 星期/日期/特定日；at + 幾點/noon/night。\n• 數量：可數用 many / a few / few；不可數用 much / a little / little。',
+        example: 'on Monday morning / at 7:30 / How much water is there?'
+      },
+      {
+        id: 'p17',
+        group: 'ext',
+        num: '⑰',
+        title: '連接詞與疑問詞',
+        formula: 'although / because / when ｜ How often/long/far',
+        note: '• although（雖然）不可與 but 並用！because（因為）不可與 so 並用！\n• 疑問詞：How often（頻率）、How long（多久／多長）、How far（距離）、How soon（再過多久）。',
+        example: 'Although it was cold, he went out. / How often do you swim?'
+      },
+      {
+        id: 'p18',
+        group: 'ext',
+        num: '⑱',
+        title: '反身代名詞與使役動詞',
+        formula: 'myself / yourself / himself ｜ make/have/let + O + 原V',
+        note: '• 反身代名詞強調主詞自己（by oneself = 獨自）。注意：ourselves, yourselves, themselves。\n• 使役動詞 make / have / let（讓、叫、使）+ 受詞 + 原形動詞（不可加 to！）。',
+        example: 'Dad made me clean my room. / She fixed the bike by herself.'
+      }
+    ];
+
+    const QUESTIONS = [
+      // ① 感官動詞 (10)
+      { id: 'q1_1', topic: 'p1', q: 'I saw Lily ___ a song on stage last night.', zh: '我昨晚看到莉莉在舞台上唱了一首歌。', opts: ['sing', 'to sing', 'sang', 'sings'], ans: 0, reason: 'saw 是感官動詞，後面受詞 Lily 接「原形動詞 sing」，不可加 to 或用過去式 sang。', key: '感官動詞（see/watch/hear/feel/notice）+ 受詞 + 原V（表事實或完整動作）或 V-ing（表正在進行）。' },
+      { id: 'q1_2', topic: 'p1', q: 'We noticed a girl ___ on the street right now.', zh: '我們注意到一個女孩此刻正在街上跑步。', opts: ['running', 'to run', 'ran', 'runs'], ans: 0, reason: 'noticed 是感官動詞，加上 right now 強調「正在跑」，受詞後應接 V-ing（running）。', key: '強調受詞「正在做某事」時，感官動詞 + 受詞 + V-ing。' },
+      { id: 'q1_3', topic: 'p1', q: 'Did you hear the baby ___ in the bedroom just now?', zh: '你剛剛有聽到寶寶在臥室裡哭嗎？', opts: ['cry', 'to cry', 'cried', 'cries'], ans: 0, reason: 'hear 是感官動詞，後面接原形動詞 cry，不可加 to，也不用過去式 cried。', key: '感官動詞後面要接原V（主動事實）或 V-ing（主動進行），永遠不接 to V。' },
+      { id: 'q1_4', topic: 'p1', q: 'Mom watched the boys ___ basketball in the park.', zh: '媽媽看著男孩們在公園裡打籃球。', opts: ['playing', 'to play', 'played', 'plays'], ans: 0, reason: 'watched 是感官動詞，男孩們是主動正在打球，應填 playing（不可用 to play 或過去式 played）。', key: 'watch + 受詞 + V-ing 表示「看著某人正在做…」。' },
+      { id: 'q1_5', topic: 'p1', q: 'I felt the ground ___ during the earthquake.', zh: '地震時我感覺到地面在搖晃。', opts: ['shaking', 'to shake', 'shook', 'shakes'], ans: 0, reason: 'felt 是 feel 的過去式，屬於感官動詞，後面接 V-ing（shaking）強調當時正在搖晃。', key: 'feel + 受詞 + 原V / V-ing；看到 felt 時記得它也是感官動詞！' },
+      { id: 'q1_6', topic: 'p1', q: 'Tom listened to the birds ___ happily every morning.', zh: '湯姆每天早上都聽鳥兒開心地唱歌。', opts: ['sing', 'to sing', 'sang', 'sings'], ans: 0, reason: 'listen to 是感官動詞片語，加上 every morning 表事實習慣，受詞後接原V（sing）。', key: 'listen to / look at 也是感官動詞片語，後面同樣接 原V 或 V-ing。' },
+      { id: 'q1_7', topic: 'p1', q: 'Look at the cat ___ after a mouse in the yard!', zh: '快看那隻貓正在院子裡追老鼠！', opts: ['chasing', 'to chase', 'chased', 'chases'], ans: 0, reason: 'look at 是感官動詞，句尾驚嘆號表示當下正在發生的畫面，用 V-ing（chasing）。', key: '當下「正在」發生的動作，感官動詞後用 V-ing 最自然。' },
+      { id: 'q1_8', topic: 'p1', q: 'She often sees the old man ___ his dog in the evening.', zh: '她常看到那位老先生在傍晚遛狗。', opts: ['walk', 'to walk', 'walked', 'walks'], ans: 0, reason: 'sees 是感官動詞，often 表習慣事實，受詞後應接原V（walk），不可加 s 或 to。', key: '感官動詞 + 受詞 + 原V 用於陳述事實或經常發生的動作。' },
+      { id: 'q1_9', topic: 'p1', q: 'I heard someone ___ on the door while I was reading.', zh: '我看書時聽到有人正在敲門。', opts: ['knocking', 'to knock', 'knocked', 'knocks'], ans: 0, reason: 'heard 是感官動詞，while I was reading 表示當時正在進行，受詞後填 knocking。', key: '有 while / when / look 等進行提示時，感官動詞後面選 V-ing。' },
+      { id: 'q1_10', topic: 'p1', q: 'The teacher noticed Tim ___ his homework quietly.', zh: '老師注意到提姆安靜地寫完作業了（或寫作業）。', opts: ['do', 'to do', 'did', 'does'], ans: 0, reason: 'noticed 為感官動詞，選項中只有原形動詞 do 符合感官動詞句型。', key: '感官動詞後不可接 to V 或現在/過去單獨變化動詞（如 does / did）。' },
+
+      // ② Let's 祈使句 (10)
+      { id: 'q2_1', topic: 'p2', q: "It's raining heavily. Let's ___ to the park today.", zh: '雨下很大。我們今天不要去公園吧。', opts: ['not go', "don't go", 'not to go', 'going not'], ans: 0, reason: "Let's 的否定固定是「Let's not + 原V」，不可加 don't，也不可加 to。", key: "肯定：Let's + 原V；否定：Let's not + 原V。" },
+      { id: 'q2_2', topic: 'p2', q: "Let's ___ a movie together this weekend!", zh: '我們這個週末一起去看電影吧！', opts: ['watch', 'to watch', 'watching', 'watched'], ans: 0, reason: "Let's 後面一定要直接接「原形動詞 watch」，不可加 to 或 ing。", key: "Let's + 原V（我們…吧！）" },
+      { id: 'q2_3', topic: 'p2', q: "The baby is sleeping. Let's ___ too much noise.", zh: '寶寶在睡覺。我們不要製造太多噪音。', opts: ['not make', "don't make", 'not making', 'no make'], ans: 0, reason: "Let's 的否定寫法是 Let's not + 原V（not make），不能說 Let's don't。", key: "看到 Let's 要變成否定的「不要…」，只要在後面直接加 not + 原V。" },
+      { id: 'q2_4', topic: 'p2', q: "We are late! Let's ___ a taxi to the station.", zh: '我們遲到了！我們搭計程車去車站吧。', opts: ['take', 'to take', 'taking', 'takes'], ans: 0, reason: "Let's 是祈使句提議，後面直接接原形動詞 take。", key: "Let's 後面永遠接原形動詞，不隨主詞或語氣加 s/ing/to。" },
+      { id: 'q2_5', topic: 'p2', q: "Let's ___ nervous before the English test.", zh: '我們在英文考試前不要緊張。', opts: ['not be', "don't be", 'no be', 'not being'], ans: 0, reason: 'nervous 是形容詞，搭配 be 動詞原形 be；否定句型為 Let\'s not be。', key: "形容詞前面要放 be 動詞！Let's + not + be + 形容詞。" },
+      { id: 'q2_6', topic: 'p2', q: "It's so hot here. Let's ___ some ice cream.", zh: '這裡好熱。我們去買些冰淇淋吧。', opts: ['buy', 'buying', 'to buy', 'bought'], ans: 0, reason: "Let's 後面必須接原形動詞 buy。", key: "肯定提議：Let's + 原V。" },
+      { id: 'q2_7', topic: 'p2', q: "Let's ___ her secret to anyone else.", zh: '我們不要把她的秘密告訴其他任何人。', opts: ['not tell', "don't tell", 'not to tell', 'telling not'], ans: 0, reason: "Let's 否定直接用 not + 原V（not tell），不要受中文影響加 don't。", key: "記住口訣：Let's not + 原V，絕對沒有 Let's don't！" },
+      { id: 'q2_8', topic: 'p2', q: "Dinner is ready. Let's ___ our hands first.", zh: '晚餐準備好了。我們先去洗手吧。', opts: ['wash', 'washed', 'washing', 'to wash'], ans: 0, reason: "Let's 後面直接接原形動詞 wash。", key: "Let's = Let us，後面直接接原形動詞。" },
+      { id: 'q2_9', topic: 'p2', q: "Let's ___ for him anymore; he might not come.", zh: '我們不要再等他了，他可能不會來了。', opts: ['not wait', "don't wait", 'no waiting', 'not to wait'], ans: 0, reason: "否定提議要用 Let's not wait（not + 原V）。", key: "否定句型固定為 Let's not + 原V。" },
+      { id: 'q2_10', topic: 'p2', q: "Let's ___ the classroom clean before we leave.", zh: '我們離開前把教室保持乾淨吧。', opts: ['keep', 'keeping', 'to keep', 'kept'], ans: 0, reason: "Let's 後面直接接原形動詞 keep。", key: "Let's + 原V（我們…吧！）" },
+
+      // ③ 假設未來 If + 現在簡單, will + 原V (10)
+      { id: 'q3_1', topic: 'p3', q: 'If it ___ tomorrow, we will stay at home.', zh: '如果明天下雨，我們就待在家。', opts: ['rains', 'will rain', 'rained', 'is raining'], ans: 0, reason: '雖然有 tomorrow，但在 If 條件子句中「假設未來」要用現在簡單式，主詞 it 為第三人稱單數，動詞加 s 成為 rains。', key: '假設未來可能發生的事：If + 現在簡單式, will + 原V。If 子句不可用 will！' },
+      { id: 'q3_2', topic: 'p3', q: 'If you study hard, you ___ the exam.', zh: '如果你用功讀書，你就會通過考試。', opts: ['will pass', 'pass', 'passed', 'passing'], ans: 0, reason: 'If 子句已經用了現在簡單式（study），後面的主要子句要用「will + 原V」（will pass）。', key: '分清兩個子句：有 If 的用現在簡單式，另一句用 will + 原V。' },
+      { id: 'q3_3', topic: 'p3', q: 'She ___ happy if we buy her a birthday cake.', zh: '如果我們買生日蛋糕給她，她會很開心。', opts: ['will be', 'is', 'was', 'be'], ans: 0, reason: 'If 子句（if we buy...）在後面，前面主要子句要用「will + 原V」；happy 是形容詞，搭配 be 動詞，所以是 will be。', key: '主要子句 + if + 現在簡單式（If 放中間時不加逗號，will 仍留在主要子句）。' },
+      { id: 'q3_4', topic: 'p3', q: 'If he ___ early, he can catch the first bus.', zh: '如果他早起，就能搭到第一班公車。', opts: ['gets up', 'will get up', 'got up', 'get up'], ans: 0, reason: 'If 子句表未來假設要用現在簡單式；主詞 he 是第三人稱單數，故用 gets up。', key: '第三人稱單數（he/she/it）在現在簡單式要記得加 s/es。' },
+      { id: 'q3_5', topic: 'p3', q: "We will go on a picnic if the weather ___ fine this Sunday.", zh: '如果這個星期天天氣好，我們就去野餐。', opts: ['is', 'will be', 'was', 'are'], ans: 0, reason: 'If 子句內要用現在簡單式，不可用 will be；主詞 the weather 不可數視為單數，用 is。', key: '在 if 後面就算出現 this Sunday / next week，也要用現在簡單式。' },
+      { id: 'q3_6', topic: 'p3', q: "If she ___ enough money, she will buy a new bike.", zh: '如果她有足夠的錢，她就會買一台新腳踏車。', opts: ['has', 'have', 'will have', 'had'], ans: 0, reason: 'If 子句用現在簡單式，主詞 she 需搭配單數動詞 has，不可用 will have。', key: 'If + 主詞(單數) + 動詞+s, 主詞 + will + 原V。' },
+      { id: 'q3_7', topic: 'p3', q: "If it ___ tomorrow, the kids will make a snowman.", zh: '如果明天下雪，孩子們就會堆雪人。', opts: ['snows', 'will snow', 'snowed', 'snow'], ans: 0, reason: 'If 子句用現在簡單式取代未來式，主詞 it 要用 snows。', key: '口訣：「If 後面不用 will，改用現在簡單式」。' },
+      { id: 'q3_8', topic: 'p3', q: "If they ___ hurry, they will miss the train.", zh: '如果他們不快點，他們就會錯過火車。', opts: ["don't", "won't", "didn't", "doesn't"], ans: 0, reason: 'If 子句否定一樣用現在簡單式，主詞 they 搭配助動詞 don\'t（不可用 won\'t）。', key: 'If 子句的未來否定用 don\'t / doesn\'t + 原V，不用 won\'t。' },
+      { id: 'q3_9', topic: 'p3', q: "Tom ___ us if he has free time tonight.", zh: '如果湯姆今晚有空，他會打電話給我們。', opts: ['will call', 'calls', 'called', 'call'], ans: 0, reason: '主要子句在句首，應搭配「will + 原V」（will call）。', key: '只要不是 If 那一句，另一句都要用 will + 原V。' },
+      { id: 'q3_10', topic: 'p3', q: "If you ___ too much candy, you will get a toothache.", zh: '如果你吃太多糖果，你就會蛀牙（牙痛）。', opts: ['eat', 'will eat', 'ate', 'eats'], ans: 0, reason: 'If 子句用現在簡單式，主詞 you 搭配原形動詞 eat。', key: 'If + 現在簡單式, will + 原V。' },
+
+      // ④ lend 借 (10)
+      { id: 'q4_1', topic: 'p4', q: 'Could you lend your eraser ___ me?', zh: '你可以把你的橡皮擦借給我嗎？', opts: ['to', 'for', 'with', 'at'], ans: 0, reason: '「物（your eraser）」在前面，「人（me）」在後面時，lend 的固定介系詞是 to。', key: 'lend + 人 + 物 ＝ lend + 物 + to + 人。' },
+      { id: 'q4_2', topic: 'p4', q: 'Andy lent ___ yesterday.', zh: '安迪昨天把他的字典借給了我。', opts: ['me his dictionary', 'his dictionary me', 'to me his dictionary', 'his dictionary for me'], ans: 0, reason: '雙賓結構「lend + 人 + 物」不加介系詞，正確順序是 me his dictionary。', key: '「人」放前面直接接「物」，不加 to；「物」放前面才加 to + 人。' },
+      { id: 'q4_3', topic: 'p4', q: 'My sister always lends ___ her jacket on cold days.', zh: '我姊姊在冷天總是會借我她的外套。', opts: ['me', 'to me', 'for me', 'with me'], ans: 0, reason: '動詞 lends 後面緊接著「人」，再接「物（her jacket）」，中間不需要加 to。', key: 'lend + 人 + 物（人放前面不加介系詞）。' },
+      { id: 'q4_4', topic: 'p4', q: 'He will lend his umbrella ___ Sarah because it is raining.', zh: '因為下雨，他會把雨傘借給莎拉。', opts: ['to', 'for', 'from', 'of'], ans: 0, reason: 'his umbrella（物）在前，Sarah（人）在後，需填入介系詞 to。', key: 'lend + 物 + to + 人（借…給某人）。' },
+      { id: 'q4_5', topic: 'p4', q: 'Please lend ___ your pen for a minute.', zh: '請把你的筆借我用一下。', opts: ['him', 'to him', 'for him', 'at him'], ans: 0, reason: '「物（your pen）」在後面，代表這句是「lend + 人 + 物」，直接填受格 him。', key: '先看物在哪裡：物在後 → lend + 人 + 物（不加 to）。' },
+      { id: 'q4_6', topic: 'p4', q: 'Kevin lent ___ last week.', zh: '凱文上週借了一些錢給他的表哥。', opts: ['some money to his cousin', 'some money his cousin', 'to his cousin some money', 'some money for his cousin'], ans: 0, reason: '若「物（some money）」放在前面，後面必須加 to 再接人（to his cousin）。', key: 'lend + 物 + to + 人，缺了 to 或寫成 for 都是錯的。' },
+      { id: 'q4_7', topic: 'p4', q: "Don't lend your bike ___ strangers!", zh: '不要把你的腳踏車借給陌生人！', opts: ['to', 'for', 'with', 'by'], ans: 0, reason: 'your bike 是物，strangers 是人，中間必須用 to 連接。', key: '記住固定搭配：lend sth. to sb.。' },
+      { id: 'q4_8', topic: 'p4', q: 'Can you lend ___? I forgot mine at home.', zh: '你可以借我一張紙嗎？我忘記帶我的了。', opts: ['me a piece of paper', 'a piece of paper me', 'a piece of paper for me', 'to me a piece of paper'], ans: 0, reason: '只有「lend + 人 + 物」語序正確，即 me a piece of paper。', key: 'lend 只有兩種正確排法：① lend 人 物 ② lend 物 to 人。' },
+      { id: 'q4_9', topic: 'p4', q: 'The library lends books ___ students for two weeks.', zh: '圖書館把書借給學生，借期兩週。', opts: ['to', 'for', 'on', 'in'], ans: 0, reason: 'books（物）在 students（人）前面，固定用介系詞 to。', key: 'lend + 物 + to + 人。' },
+      { id: 'q4_10', topic: 'p4', q: 'She lent her favorite comic book ___ her brother.', zh: '她把她最喜歡的漫畫書借給她弟弟。', opts: ['to', 'for', 'at', 'with'], ans: 0, reason: '物（comic book）在前，人（her brother）在後，填 to。', key: '看到 lend 搭配人與物，先檢查順序，物在前就找 to！' },
+
+      // ⑤ There are + 複數N & 序數 (10)
+      { id: 'q5_1', topic: 'p5', q: 'There ___ twelve rooms in the big house.', zh: '那間大房子裡有十二間房間。', opts: ['are', 'is', 'have', 'has'], ans: 0, reason: 'twelve rooms 是複數名詞，表示「有」要用 There are，不能用 There is 或 There have。', key: 'There is + 單數/不可數N；There are + 複數N。絕不可用 There have！' },
+      { id: 'q5_2', topic: 'p5', q: 'My bedroom is the ___ room on the left.', zh: '我的臥室是左邊數來第三間房間。', opts: ['third', 'three', 'one', 'two'], ans: 0, reason: '前面有 the，表示順序「第三間」，要用序數 third（不是基數 three）。', key: '序數口訣：one → first, two → second, three → third。' },
+      { id: 'q5_3', topic: 'p5', q: 'There ___ many books on the desk.', zh: '書桌上有很多書。', opts: ['are', 'is', 'has', 'be'], ans: 0, reason: 'many books 是複數名詞，要用 There are。', key: '看到 There 句型，要看「後面的名詞」決定用 is 還是 are。' },
+      { id: 'q5_4', topic: 'p5', q: 'January is the ___ month of the year.', zh: '一月是一年的第一個月。', opts: ['first', 'one', 'second', 'third'], ans: 0, reason: '「第一個月」要用序數 first（the first month）。', key: 'one → first（第一）。' },
+      { id: 'q5_5', topic: 'p5', q: 'This is my ___ time to visit Taipei. I came here once before.', zh: '這是我第二次造訪台北，我以前來過一次。', opts: ['second', 'two', 'first', 'third'], ans: 0, reason: '以前來過一次，所以這次是「第二次」，用序數 second。', key: 'two → second（第二）；前面有 my/the 時表示順序用序數。' },
+      { id: 'q5_6', topic: 'p5', q: 'There ___ five apples and an orange in the basket.', zh: '籃子裡有五顆蘋果和一顆柳丁。', opts: ['are', 'is', 'have', 'am'], ans: 0, reason: 'There be 句型遵循「就近原則」，緊接著的是複數 five apples，所以用 are。', key: 'There are + 複數名詞；多項並列時看最靠近 be 動詞的名詞。' },
+      { id: 'q5_7', topic: 'p5', q: 'The ___ door is locked, so please use another one.', zh: '第三扇門鎖住了，所以請走另一扇。', opts: ['third', 'three', 'twos', 'thirds'], ans: 0, reason: 'the 後面接單數名詞 door，表示順序用序數 third。', key: 'the + 序數（first / second / third）+ 單數名詞。' },
+      { id: 'q5_8', topic: 'p5', q: 'There ___ some students playing soccer outside.', zh: '外面有一些學生正在踢足球。', opts: ['are', 'is', 'have', 'has'], ans: 0, reason: 'some students 是複數名詞，因此用 There are。', key: '表示「某處有…」，用 There is / There are，不可用 have/has。' },
+      { id: 'q5_9', topic: 'p5', q: 'Today is the ___ day of school this semester.', zh: '今天是這學期開學的第一天。', opts: ['first', 'one', 'two', 'three'], ans: 0, reason: '「第一天」是順序概念，用序數 first。', key: 'first / second / third 常放在 the 後面表示順序。' },
+      { id: 'q5_10', topic: 'p5', q: 'There are ___ chairs in the dining room.', zh: '餐廳裡有六張椅子。', opts: ['six', 'sixth', 'a', 'one'], ans: 0, reason: '前面是 There are，後面接複數 chairs，這裡表示「數量」用基數 six，不是序數 sixth。', key: '分清「數量」與「順序」：表數量用基數（one/two/six）；表第幾個用序數（first/second/third）。' },
+
+      // ⑥ take (took) + to V / spend (spent) + V-ing (10)
+      { id: 'q6_1', topic: 'p6', q: 'It took me two hours ___ my homework.', zh: '做作業花了我兩個小時。', opts: ['to finish', 'finishing', 'finished', 'finish'], ans: 0, reason: '句子的動詞是 took（take 的過去式），後面必須接不定詞「to + 原V」（to finish）。', key: 'take (took) + (人) + 時間 + to V；spend (spent) + 時間 + V-ing。' },
+      { id: 'q6_2', topic: 'p6', q: 'Amy spent thirty minutes ___ a letter to her friend.', zh: '艾咪花了三十分鐘寫信給她的朋友。', opts: ['writing', 'to write', 'wrote', 'write'], ans: 0, reason: '動詞是 spent（spend 的過去式），後面接動詞時必須用 V-ing（writing）。', key: '看到 spend / spent，後面的動詞記得改 V-ing！' },
+      { id: 'q6_3', topic: 'p6', q: '___ me ten minutes to walk to school every day.', zh: '每天走路去學校花了我十分鐘。', opts: ['It takes', 'I spend', 'I take', 'It spends'], ans: 0, reason: '後面有不定詞 to walk，且為虛主詞句型，應該用 It takes（take 搭配 to V）。', key: 'It takes + 人 + 時間 + to V（take 用 It 當主詞；spend 用人當主詞）。' },
+      { id: 'q6_4', topic: 'p6', q: 'My brother ___ the whole afternoon playing video games.', zh: '我弟弟花了整個下午打電動。', opts: ['spent', 'took', 'take', 'spend'], ans: 0, reason: '主詞是「人（My brother）」，後面是「V-ing（playing）」，而且敘述過去事情用 spent。', key: '人 + spend (spent) + 時間 + V-ing。' },
+      { id: 'q6_5', topic: 'p6', q: 'It ___ Dad three days to fix the old car.', zh: '修那台舊車花了爸爸三天。', opts: ['took', 'spent', 'spend', 'is taking'], ans: 0, reason: '主詞是 It，後面有 to fix，必須用 take 的過去式 took。', key: '看到 It + ___ + 時間 + to V，一定填 take / took！' },
+      { id: 'q6_6', topic: 'p6', q: 'We spend a lot of time ___ English every week.', zh: '我們每週花很多時間讀英文。', opts: ['studying', 'to study', 'study', 'studied'], ans: 0, reason: 'spend 後面接動詞時，固定要加 ing 變成 studying。', key: 'spend + 時間 + V-ing（不可用 to V）。' },
+      { id: 'q6_7', topic: 'p6', q: 'How long does it take ___ from Taipei to Kaohsiung by train?', zh: '搭火車從台北到高雄要花多久？', opts: ['to get', 'getting', 'got', 'get'], ans: 0, reason: 'take 後面要接不定詞 to + 原V（to get）。', key: 'take / took 的固定搭配就是 to + 原形動詞。' },
+      { id: 'q6_8', topic: 'p6', q: 'Ben ___ two hours cleaning his room yesterday.', zh: '班昨天花了兩個小時打掃他的房間。', opts: ['spent', 'took', 'takes', 'spending'], ans: 0, reason: 'yesterday 表示過去式，主詞是人（Ben）且後面是 cleaning（V-ing），故填 spent。', key: '過去式要記牢：take → took；spend → spent。' },
+      { id: 'q6_9', topic: 'p6', q: 'It usually takes her an hour ___ dinner.', zh: '煮晚餐通常會花她一個小時。', opts: ['to cook', 'cooking', 'cook', 'cooked'], ans: 0, reason: '動詞是 takes，後面應接不定詞 to cook。', key: 'take (took) + to V。' },
+      { id: 'q6_10', topic: 'p6', q: 'They spent the whole morning ___ in the library.', zh: '他們花了整個早上在圖書館看書。', opts: ['reading', 'to read', 'read', 'reads'], ans: 0, reason: '動詞是 spent，後面的動詞必須改為 V-ing（reading）。', key: 'spend (spent) + 時間 + V-ing。' },
+
+      // ⑦ 被動 beV + p.p. (10)
+      { id: 'q7_1', topic: 'p7', q: 'The classroom ___ by the students every afternoon.', zh: '教室每天下午都會被學生打掃。', opts: ['is cleaned', 'cleaned', 'is cleaning', 'cleans'], ans: 0, reason: '主詞 the classroom 不會自己打掃，後面有 by the students，要用被動語態「beV + p.p.」（is cleaned）。', key: '被動語態公式：be 動詞（依時態與單複數）+ 過去分詞 p.p.。' },
+      { id: 'q7_2', topic: 'p7', q: 'English ___ in many countries around the world.', zh: '英語在世界上許多國家被使用。', opts: ['is spoken', 'speaks', 'is speaking', 'spoke'], ans: 0, reason: '英語是「被說、被使用」，要用被動式 is spoken（speak 的 p.p. 是 spoken）。', key: '常見不規則 p.p.：speak → spoken, write → written, eat → eaten。' },
+      { id: 'q7_3', topic: 'p7', q: 'These cookies were ___ by my grandmother.', zh: '這些餅乾是我奶奶烤的。', opts: ['made', 'make', 'making', 'makes'], ans: 0, reason: '前面已經有 be 動詞 were，後面要填 make 的過去分詞 made。', key: 'beV + p.p.；make 的三態是 make / made / made。' },
+      { id: 'q7_4', topic: 'p7', q: 'The windows ___ by the strong wind last night.', zh: '昨晚窗戶被強風打破了。', opts: ['were broken', 'broke', 'are broken', 'breaking'], ans: 0, reason: 'last night 為過去式，windows 是複數，且窗戶是「被打破」，故用 were broken。', key: '檢查兩件事：① 主詞單複數決定 was/were ② break → broke → broken。' },
+      { id: 'q7_5', topic: 'p7', q: 'A lot of rice ___ in Taiwan.', zh: '台灣生產很多稻米。', opts: ['is grown', 'grows', 'is growing', 'grew'], ans: 0, reason: '稻米是「被種植」的，主詞 rice 不可數用單數 is，搭配 grow 的 p.p.（grown）。', key: '被動語態：beV + p.p.（grow → grew → grown）。' },
+      { id: 'q7_6', topic: 'p7', q: 'The letter was ___ by Jack two days ago.', zh: '這封信是傑克兩天前寫的。', opts: ['written', 'wrote', 'write', 'writing'], ans: 0, reason: 'be 動詞 was 後面要填 write 的過去分詞 written，不可填過去式 wrote。', key: 'write → wrote → written，被動語態一定要用第三態 p.p.！' },
+      { id: 'q7_7', topic: 'p7', q: 'The apples on the table ___ by the hungry boy.', zh: '桌上的蘋果被那個餓壞的男孩吃掉了。', opts: ['were eaten', 'ate', 'was eaten', 'eating'], ans: 0, reason: 'apples 是複數，被吃掉要用 were eaten（eat 的 p.p. 是 eaten）。', key: '複數主詞的過去被動用 were + p.p.。' },
+      { id: 'q7_8', topic: 'p7', q: 'The homework ___ by all the students before Friday.', zh: '作業會在星期五之前被所有學生完成。', opts: ['is finished', 'finishes', 'finished', 'finishing'], ans: 0, reason: 'homework 是「被完成」，使用被動語態 is finished。', key: '看到 by + 動作者，幾乎都是被動語態（beV + p.p.）的線索！' },
+      { id: 'q7_9', topic: 'p7', q: 'The song ___ by millions of people every year.', zh: '這首歌每年都被數百萬人聆聽（歌唱）。', opts: ['is sung', 'sings', 'is singing', 'sang'], ans: 0, reason: '歌是「被唱」，sing 的 p.p. 是 sung，所以用 is sung。', key: 'sing → sang → sung（注意被動要用 sung，不是 sang）。' },
+      { id: 'q7_10', topic: 'p7', q: 'Our bicycles ___ by my uncle every month.', zh: '我們的腳踏車每個月都由我叔叔檢查。', opts: ['are checked', 'is checked', 'checked', 'check'], ans: 0, reason: 'Our bicycles 是複數，現在式被動用 are checked。', key: '別忘了檢查主詞單複數：單數 is、複數 are！' },
+
+      // ⑧ look like + N (10)
+      { id: 'q8_1', topic: 'p8', q: 'She looks ___ a movie star in that dress.', zh: '她穿那件洋裝看起來像個電影明星。', opts: ['like', 'at', 'for', 'to'], ans: 0, reason: 'a movie star 是名詞，表達「看起來像…」要用 look like + 名詞。', key: 'look like + 名詞（看起來像…）。' },
+      { id: 'q8_2', topic: 'p8', q: 'Your brother looks ___ when he wears glasses.', zh: '你弟弟戴眼鏡時看起來很聰明。', opts: ['smart', 'like smart', 'smartly', 'a smart'], ans: 0, reason: 'smart 是形容詞，後面沒有名詞時，不加 like，直接說 looks smart。', key: '區分：look + 形容詞 vs. look like + 名詞！' },
+      { id: 'q8_3', topic: 'p8', q: 'That cloud looks ___ a cute rabbit.', zh: '那朵雲看起來像一隻可愛的兔子。', opts: ['like', 'with', 'as', 'in'], ans: 0, reason: 'a cute rabbit 是名詞片語，前面需搭配 like（looks like）。', key: '名詞前面要加 like：looks like + N。' },
+      { id: 'q8_4', topic: 'p8', q: 'This toy ___ a real dog!', zh: '這個玩具看起來像一隻真正的狗！', opts: ['looks like', 'looks', 'look like', 'is look like'], ans: 0, reason: 'a real dog 是名詞，主詞 This toy 為單數，故用 looks like。', key: '第三人稱單數記得加 s：looks like；且 look 前不可亂加 is。' },
+      { id: 'q8_5', topic: 'p8', q: 'You ___ tired today. Did you stay up late?', zh: '你今天看起來很累。你熬夜了嗎？', opts: ['look', 'look like', 'looks like', 'looking'], ans: 0, reason: 'tired 是形容詞，表達「看起來累」直接用 look + 形容詞，不加 like。', key: '有 like 後面一定要接「名詞」；只有形容詞時不加 like。' },
+      { id: 'q8_6', topic: 'p8', q: 'Leo looks like ___ in this old photo.', zh: '里歐在這張舊照片裡看起來像他的爸爸。', opts: ['his father', 'handsome', 'very young', 'happy'], ans: 0, reason: '空格前有 looks like，後面必須接名詞，選項中只有 his father 是名詞。', key: '看到 looks like 往後找名詞（人、物、職業）。' },
+      { id: 'q8_7', topic: 'p8', q: 'The two sisters ___ twins.', zh: '這對姊妹看起來像雙胞胎。', opts: ['look like', 'looks like', 'look', 'are look'], ans: 0, reason: 'twins 是名詞，主詞 The two sisters 是複數，動詞不加 s，用 look like。', key: '複數主詞用 look like + N；單數主詞用 looks like + N。' },
+      { id: 'q8_8', topic: 'p8', q: 'His new backpack looks ___ a big turtle shell.', zh: '他的新背包看起來像一個大龜殼。', opts: ['like', 'at', 'of', 'for'], ans: 0, reason: 'a big turtle shell 是名詞，應搭配 look like。', key: 'look at 是「看著」；look for 是「尋找」；look like 是「看起來像」。' },
+      { id: 'q8_9', topic: 'p8', q: 'After the haircut, he looks ___ a college student.', zh: '剪完頭髮後，他看起來像個大學生。', opts: ['like', 'with', 'to', 'on'], ans: 0, reason: 'a college student 是名詞，固定用 looks like + 名詞。', key: 'look like + N。' },
+      { id: 'q8_10', topic: 'p8', q: 'The cake looks ___ on the plate.', zh: '盤子上的蛋糕看起來很好吃。', opts: ['delicious', 'like delicious', 'deliciously', 'like eat'], ans: 0, reason: 'delicious 是形容詞，直接接在 looks 後面即可，不可加 like。', key: '形容詞（happy/tired/delicious）前不用加 like！' },
+
+      // ⑨ It's adj for 人 to V (10)
+      { id: 'q9_1', topic: 'p9', q: "It's important ___ us to eat breakfast every day.", zh: '每天吃早餐對我們來說很重要。', opts: ['for', 'to', 'with', 'of'], ans: 0, reason: '表達「對…來說，做某事是…的」，句型固定是 It\'s + adj + for + 人 + to V。', key: "It's + 形容詞 + for + 人（受格） + to + 原V。" },
+      { id: 'q9_2', topic: 'p9', q: "It's easy for her ___ this math problem.", zh: '對她來說，解開這題數學很簡單。', opts: ['to solve', 'solving', 'solve', 'solved'], ans: 0, reason: "It's adj for 人 後面必須接不定詞「to + 原V」（to solve）。", key: "It's + adj + for + 人 + to + 原V（注意是 to V，不是 V-ing）。" },
+      { id: 'q9_3', topic: 'p9', q: "It's hard for ___ to get up at 5 a.m.", zh: '對他們來說，早上五點起床很困難。', opts: ['them', 'they', 'their', 'theirs'], ans: 0, reason: '介系詞 for 後面要接「受格代名詞」，they 的受格是 them。', key: 'for 後面要放受格（me / him / her / us / them）。' },
+      { id: 'q9_4', topic: 'p9', q: "It's healthy ___ kids to drink enough water.", zh: '對小孩來說，喝足夠的水很健康。', opts: ['for', 'to', 'with', 'at'], ans: 0, reason: '「對小孩來說」使用介系詞 for（It\'s healthy for kids to...）。', key: "It's + adj + for + 人 + to V。" },
+      { id: 'q9_5', topic: 'p9', q: "It's fun for me ___ basketball with friends.", zh: '對我來說，和朋友打籃球很好玩。', opts: ['to play', 'playing', 'play', 'played'], ans: 0, reason: "虛主詞 It's adj for me 的後面一定要用不定詞 to play。", key: '記住句尾要接 to + 原V。' },
+      { id: 'q9_6', topic: 'p9', q: "It's dangerous for children ___ in the street.", zh: '對小孩來說，在街上玩很危險。', opts: ['to play', 'play', 'playing', 'played'], ans: 0, reason: 'dangerous 是形容詞，套用 It\'s + adj + for + 人 + to V，填 to play。', key: "It's + 形容詞 + for + 人 + to V。" },
+      { id: 'q9_7', topic: 'p9', q: "It's difficult for ___ to speak French well.", zh: '對他來說，把法語說好很困難。', opts: ['him', 'he', 'his', 'himself'], ans: 0, reason: 'for 是介系詞，後面代名詞必須用受格 him，不能用主格 he。', key: 'for + 受格（me / you / him / her / us / them）。' },
+      { id: 'q9_8', topic: 'p9', q: "It's necessary for students ___ notes in class.", zh: '對學生來說，在課堂上做筆記是必要的。', opts: ['to take', 'taking', 'take', 'took'], ans: 0, reason: "句型 It's necessary for students 後面接不定詞 to take。", key: "只要看到 It's + adj + for + 人，後面就找 to + 原V！" },
+      { id: 'q9_9', topic: 'p9', q: "It's good ___ you to exercise three times a week.", zh: '一週運動三次對你很有好處。', opts: ['for', 'at', 'by', 'on'], ans: 0, reason: '「對…有好處 / 對…來說」的句型介系詞用 for。', key: "It's good for 人 to V。" },
+      { id: 'q9_10', topic: 'p9', q: "It's boring for Mary ___ at home all day.", zh: '對瑪麗來說，整天待在家很無聊。', opts: ['to stay', 'staying', 'stay', 'stayed'], ans: 0, reason: "It's boring for Mary 後面要接不定詞 to stay。", key: "It's + 形容詞 + for + 人 + to V。" },
+      // ⑩ 花費與借用混淆 (10)
+      { id: 'q10_1', topic: 'p10', q: 'The new smartphone ___ my dad NT$20,000.', zh: '這支新智慧型手機花了我爸爸兩萬元。', opts: ['cost', 'spent', 'paid', 'took'], ans: 0, reason: '主詞是「事物（The new smartphone）」，花費的是「錢」，動詞要用 cost（三態同形 cost/cost/cost）。', key: '花錢口訣：事物 + cost + 人 + 錢；人 + spend + 錢；人 + pay + 錢 + for + 物。' },
+      { id: 'q10_2', topic: 'p10', q: 'How much did you pay ___ that jacket?', zh: '你買那件外套付了多少錢？', opts: ['for', 'on', 'to', 'with'], ans: 0, reason: 'pay 的固定搭配是「人 + pay + 錢 + for + 物品」。', key: 'pay 搭配 for；spend 搭配 on + 名詞（或直接接 V-ing）。' },
+      { id: 'q10_3', topic: 'p10', q: 'May I ___ a pen from you? I lost mine.', zh: '我可以跟你借一支筆嗎？我的不見了。', opts: ['borrow', 'lend', 'keep', 'buy'], ans: 0, reason: '後面有介系詞 from，表示「向某人借入」，動詞要用 borrow。', key: 'borrow + 物 + from + 人（借入）；lend + 物 + to + 人（借出）。' },
+      { id: 'q10_4', topic: 'p10', q: 'Lisa spent 500 dollars ___ the birthday gift.', zh: '麗莎花了五百元買那個生日禮物。', opts: ['on', 'for', 'to', 'at'], ans: 0, reason: 'spend 後面接「錢 + on + 名詞」，不可用 for。', key: '人 + spend + 錢/時間 + on + 名詞。' },
+      { id: 'q10_5', topic: 'p10', q: 'Mr. Wang ___ a lot of money buying that house.', zh: '王先生花了很多錢買那棟房子。', opts: ['spent', 'cost', 'took', 'paid'], ans: 0, reason: '主詞是人（Mr. Wang），且後面緊接著 V-ing（buying），固定用 spend 的過去式 spent。', key: '只有 spend 後面能直接接 V-ing（花時間或花錢都可以）。' },
+      { id: 'q10_6', topic: 'p10', q: 'Can you ___ your umbrella to me? It is raining.', zh: '你可以把你的雨傘借給我嗎？正在下雨。', opts: ['lend', 'borrow', 'pay', 'cost'], ans: 0, reason: '後面搭配介系詞 to（to me），表示「借出給某人」，要用 lend。', key: '看介系詞秒答：to → lend（借出）；from → borrow（借入）。' },
+      { id: 'q10_7', topic: 'p10', q: 'It ___ us two hours to climb the mountain.', zh: '爬那座山花了我們兩個小時。', opts: ['took', 'spent', 'cost', 'paid'], ans: 0, reason: '虛主詞 It 開頭，後面搭配時間與 to V（to climb），要用 take 的過去式 took。', key: 'It takes/took + 人 + 時間 + to V。' },
+      { id: 'q10_8', topic: 'p10', q: 'Tom ___ three books from the school library yesterday.', zh: '湯姆昨天從學校圖書館借了三本書。', opts: ['borrowed', 'lent', 'paid', 'cost'], ans: 0, reason: 'from the school library 表示「從圖書館借入」，加上 yesterday 用過去式 borrowed。', key: 'borrow sth. from sb.（向…借入）。' },
+      { id: 'q10_9', topic: 'p10', q: 'He ___ 150 dollars for the movie ticket.', zh: '他付了 150 元買那張電影票。', opts: ['paid', 'cost', 'took', 'lent'], ans: 0, reason: '主詞是人，後面是「錢 + for + 物品」，要用 pay 的過去式 paid。', key: '人 + pay (paid) + 錢 + for + 物。' },
+      { id: 'q10_10', topic: 'p10', q: 'Buying fresh fruit every day ___ a lot of money.', zh: '每天買新鮮水果花費很多錢。', opts: ['costs', 'spends', 'pays', 'takes'], ans: 0, reason: '動名詞片語當主詞視為「一件事（單數）」，花費的是錢，故用 costs。', key: '動名詞片語（Buying...）視為單數主詞，花錢用 costs。' },
+
+      // ⑪ 授與動詞 to vs for (10)
+      { id: 'q11_1', topic: 'p11', q: 'Mom bought a new backpack ___ me before school started.', zh: '開學前媽媽買了一個新背包給我。', opts: ['for', 'to', 'with', 'at'], ans: 0, reason: 'buy（買）屬於「替某人做」的授與動詞，物在前、人在後時介系詞用 for。', key: '授與動詞用 for：buy / make / cook / get / find。' },
+      { id: 'q11_2', topic: 'p11', q: 'Please show your student ID card ___ the guard.', zh: '請把你的學生證出示給警衛看。', opts: ['to', 'for', 'of', 'by'], ans: 0, reason: 'show（展示給…）有方向性，介系詞固定用 to。', key: '授與動詞用 to：give / send / show / write / lend / bring / teach。' },
+      { id: 'q11_3', topic: 'p11', q: 'My grandma made a warm scarf ___ my little sister.', zh: '我奶奶替我妹妹織了一條溫暖的圍巾。', opts: ['for', 'to', 'from', 'on'], ans: 0, reason: 'make（製作）屬於「為某人做」的動詞，介系詞用 for。', key: 'make + 物 + for + 人。' },
+      { id: 'q11_4', topic: 'p11', q: 'Uncle Ben sent a postcard ___ us from Japan.', zh: '班叔叔從日本寄了一張明信片給我們。', opts: ['to', 'for', 'with', 'in'], ans: 0, reason: 'send（寄送）表示傳遞方向，物在前、人在後用 to。', key: 'send + 物 + to + 人。' },
+      { id: 'q11_5', topic: 'p11', q: 'Dad cooked a big dinner ___ the whole family last night.', zh: '爸爸昨晚替全家人煮了一頓豐盛的晚餐。', opts: ['for', 'to', 'at', 'of'], ans: 0, reason: 'cook（煮）是替家人做的動作，介系詞搭配 for。', key: 'cook + 物 + for + 人。' },
+      { id: 'q11_6', topic: 'p11', q: 'The teacher gave ___ before the holiday.', zh: '老師在放假前給了我們很多作業。', opts: ['us a lot of homework', 'a lot of homework us', 'for us a lot of homework', 'a lot of homework for us'], ans: 0, reason: '雙賓結構為「give + 人 + 物」（不加介系詞），若把物放前面則要用 to（to us）。', key: '所有授與動詞都能直接寫成：動詞 + 人 + 物。' },
+      { id: 'q11_7', topic: 'p11', q: 'Could you get a bottle of water ___ me?', zh: '你可以幫我拿一瓶水嗎？', opts: ['for', 'to', 'at', 'by'], ans: 0, reason: 'get（幫…拿、取得）屬於替某人服務的動作，介系詞用 for。', key: '記住常用 for 組合：buy / make / cook / get / find。' },
+      { id: 'q11_8', topic: 'p11', q: 'Mrs. Lin teaches English ___ junior high school students.', zh: '林老師教國中生英文。', opts: ['to', 'for', 'with', 'about'], ans: 0, reason: 'teach（教導）屬於知識傳遞，物（English）在前、人在後用 to。', key: 'teach + 物 + to + 人。' },
+      { id: 'q11_9', topic: 'p11', q: 'Jason wrote a long email ___ his pen pal.', zh: '傑森寫了一封長信給他的筆友。', opts: ['to', 'for', 'from', 'at'], ans: 0, reason: 'write（寫給…）具有傳遞對象，介系詞用 to。', key: 'write + 物 + to + 人。' },
+      { id: 'q11_10', topic: 'p11', q: 'Please bring the notebook ___ me tomorrow morning.', zh: '請明天早上把筆記本帶給我。', opts: ['to', 'for', 'of', 'with'], ans: 0, reason: 'bring（帶來給…）的方向性動詞用介系詞 to。', key: 'bring + 物 + to + 人。' },
+
+      // ⑫ 完整時態大集合 (10)
+      { id: 'q12_1', topic: 'p12', q: 'Listen! Someone ___ the piano in the music room.', zh: '聽！有人正在音樂教室彈鋼琴。', opts: ['is playing', 'plays', 'played', 'will play'], ans: 0, reason: '句首有 Listen! 提醒「現在正在發生」，用現在進行式 is playing。', key: 'Look! / Listen! / now / right now → 現在進行式（am/is/are + V-ing）。' },
+      { id: 'q12_2', topic: 'p12', q: 'I ___ a shower when you called me last night.', zh: '你昨晚打給我時，我正在洗澡。', opts: ['was taking', 'took', 'am taking', 'take'], ans: 0, reason: 'when you called me（過去時間點）表示當時「正在進行」，用過去進行式 was taking。', key: '過去某個時間點正在做某事 → was / were + V-ing。' },
+      { id: 'q12_3', topic: 'p12', q: 'Our family ___ to Kenting next weekend.', zh: '我們全家下週末要去墾丁。', opts: ['is going', 'went', 'goes', 'was going'], ans: 0, reason: 'next weekend 是未來時間；go/come/leave 可用現在進行式表近期已計畫的未來（is going）。', key: 'next week / tomorrow 表未來，常用 will + V 或 be going to + V。' },
+      { id: 'q12_4', topic: 'p12', q: 'Kevin ___ his leg in the soccer game two days ago.', zh: '凱文兩天前在足球賽中弄傷了他的腿。', opts: ['hurt', 'hurts', 'is hurting', 'will hurt'], ans: 0, reason: 'two days ago 表示過去簡單式；hurt 的三態都是 hurt（不可加 s 或 ed）。', key: '常見三態同形動詞：hurt / cut / put / hit / read（讀音不同）。' },
+      { id: 'q12_5', topic: 'p12', q: 'What ___ you doing at 9:00 p.m. yesterday?', zh: '你昨天晚上九點正在做什麼？', opts: ['were', 'are', 'did', 'do'], ans: 0, reason: 'at 9:00 p.m. yesterday 是過去的特定時間點，加上 doing，需用過去進行式 were。', key: '主詞 you 在過去進行式搭配 were + V-ing。' },
+      { id: 'q12_6', topic: 'p12', q: 'Jenny always ___ her teeth before going to bed.', zh: '珍妮睡覺前總是會刷牙。', opts: ['brushes', 'is brushing', 'brushed', 'will brush'], ans: 0, reason: 'always 表達日常習慣，用現在簡單式；主詞 Jenny 為第三人稱單數，故加 es 變成 brushes。', key: '習慣／事實（always/usually/often/every day）→ 現在簡單式。' },
+      { id: 'q12_7', topic: 'p12', q: 'They ___ a big party this Friday night.', zh: '他們這週五晚上打算辦一場大派對。', opts: ['are going to have', 'have', 'had', 'were having'], ans: 0, reason: 'this Friday night 表示未來計畫，主詞 They 搭配 are going to have。', key: '計畫好的未來：be going to + 原形動詞。' },
+      { id: 'q12_8', topic: 'p12', q: 'Did you ___ to the museum with Eric last Sunday?', zh: '你上週日有跟艾瑞克去博物館嗎？', opts: ['go', 'went', 'going', 'goes'], ans: 0, reason: '句首已有過去式助動詞 Did，後面的動詞必須還原為「原形動詞 go」！', key: "Did / didn't + 原形動詞（不要再把動詞變過去式！）。" },
+      { id: 'q12_9', topic: 'p12', q: 'While Mom was cooking, Dad ___ the floor.', zh: '媽媽在煮飯的時候，爸爸正在掃地。', opts: ['was sweeping', 'sweeps', 'is sweeping', 'will sweep'], ans: 0, reason: 'While 連接兩個過去同時進行的動作，前後都用過去進行式（was sweeping）。', key: 'While + 過去進行式，過去進行式（同時正在進行）。' },
+      { id: 'q12_10', topic: 'p12', q: 'There ___ a basketball game on TV tomorrow evening.', zh: '明天晚上電視上會有一場籃球賽。', opts: ['will be', 'will have', 'is', 'has'], ans: 0, reason: '「將會有…」是 There be 的未來式，固定寫成 There will be，絕不可用 There will have。', key: 'There is/are 的未來式是 There will be（沒有 There will have）。' },
+
+      // ⑬ 動名詞 vs 不定詞 (10)
+      { id: 'q13_1', topic: 'p13', q: 'Sally enjoys ___ comic books in her free time.', zh: '莎莉喜歡在空閒時間看漫畫書。', opts: ['reading', 'to read', 'read', 'reads'], ans: 0, reason: 'enjoy 後面接動詞時，固定一定要用動名詞 V-ing（reading）。', key: '必接 V-ing 動詞：enjoy / finish / practice / keep / mind / avoid。' },
+      { id: 'q13_2', topic: 'p13', q: 'We decided ___ a trip to Hualien this summer.', zh: '我們決定今年夏天去花蓮旅行。', opts: ['to take', 'taking', 'take', 'took'], ans: 0, reason: 'decide（決定）後面固定接不定詞 to + 原V（to take）。', key: '必接 to V 動詞：want / plan / decide / need / hope / agree。' },
+      { id: 'q13_3', topic: 'p13', q: 'Have you finished ___ your math homework yet?', zh: '你寫完你的數學作業了嗎？', opts: ['doing', 'to do', 'do', 'did'], ans: 0, reason: 'finish（完成）後面固定接 V-ing（doing），不可接 to do。', key: '口訣：enjoy / finish / practice / keep 後面通通加 ing！' },
+      { id: 'q13_4', topic: 'p13', q: 'Thank you for ___ me with my science report.', zh: '謝謝你幫我做自然報告。', opts: ['helping', 'to help', 'help', 'helped'], ans: 0, reason: 'for 是「介系詞」，所有介系詞後面如果接動詞，都必須變成 V-ing（helping）。', key: '鐵律：介系詞（in/on/at/of/for/about/with/without）+ V-ing！' },
+      { id: 'q13_5', topic: 'p13', q: 'Peter keeps ___ the same mistake again and again.', zh: '彼得一直一再犯同樣的錯誤。', opts: ['making', 'to make', 'make', 'made'], ans: 0, reason: 'keep（持續不斷做）後面接動詞固定用 V-ing（making）。', key: 'keep + V-ing（持續做某事）。' },
+      { id: 'q13_6', topic: 'p13', q: 'He plans ___ English every morning for 20 minutes.', zh: '他計畫每天早上讀 20 分鐘英文。', opts: ['to study', 'studying', 'study', 'studied'], ans: 0, reason: 'plan（計畫）屬於尚未發生的目標，後面固定接 to + 原V（to study）。', key: 'plan / hope / want / decide + to V。' },
+      { id: 'q13_7', topic: 'p13', q: 'My sister is good at ___ cute animals.', zh: '我妹妹很擅長畫可愛的動物。', opts: ['drawing', 'to draw', 'draw', 'drew'], ans: 0, reason: 'be good at 裡的 at 是介系詞，後面接動詞必須用 V-ing（drawing）。', key: 'be good at / be interested in + V-ing。' },
+      { id: 'q13_8', topic: 'p13', q: 'Would you mind ___ the window? It is cold in here.', zh: '你介意關上窗戶嗎？這裡好冷。', opts: ['closing', 'to close', 'close', 'closed'], ans: 0, reason: 'mind（介意）後面固定接 V-ing（closing）。', key: 'Would you mind + V-ing?（你介意做…嗎？）' },
+      { id: 'q13_9', topic: 'p13', q: 'Do not forget ___ off the lights when you leave.', zh: '離開時別忘了關燈。', opts: ['to turn', 'turning', 'turn', 'turned'], ans: 0, reason: 'forget to V 表示「忘記要去做某事（還沒做）」；leaving 前要先關燈，用 to turn。', key: 'forget to V（忘記要去做的事）；forget V-ing（忘記曾經做過的事）。' },
+      { id: 'q13_10', topic: 'p13', q: 'She practiced ___ the violin for three hours today.', zh: '她今天練習拉小提琴練了三個小時。', opts: ['playing', 'to play', 'play', 'played'], ans: 0, reason: 'practice（練習）後面只能接 V-ing（playing）。', key: 'practice + V-ing。' },
+
+      // ⑭ 連綴動詞與副詞 (10)
+      { id: 'q14_1', topic: 'p14', q: 'That idea sounds ___! Let us try it.', zh: '那個點子聽起來很棒！我們來試試看吧。', opts: ['great', 'greatly', 'like great', 'well'], ans: 0, reason: 'sounds 是連綴動詞（聽起來），後面必須直接接形容詞 great（不可加 ly 或 like）。', key: '連綴動詞（look/sound/smell/taste/feel）+ 形容詞！' },
+      { id: 'q14_2', topic: 'p14', q: 'Please speak ___ in the library.', zh: '請在圖書館裡安靜地說話。', opts: ['quietly', 'quiet', 'quieter', 'quietness'], ans: 0, reason: 'speak 是一般動詞，要用副詞 quietly（安靜地）來修飾。', key: '修飾一般動詞用「副詞（通常加 -ly）」。' },
+      { id: 'q14_3', topic: 'p14', q: 'The soup smells ___! What are you cooking?', zh: '這鍋湯聞起來好香！你在煮什麼？', opts: ['wonderful', 'wonderfully', 'like wonderful', 'goodly'], ans: 0, reason: 'smells 是連綴動詞（聞起來），後面接形容詞 wonderful。', key: '五感連綴動詞後面一律接「形容詞」，不是副詞！' },
+      { id: 'q14_4', topic: 'p14', q: 'My cousin plays the guitar very ___.', zh: '我表哥吉他彈得非常好。', opts: ['well', 'good', 'nice', 'great'], ans: 0, reason: '修飾一般動詞 plays 要用副詞；good 的副詞是 well（不是 goodly）。', key: 'good 是形容詞；well 是副詞（但 well 也可表身體健康）。' },
+      { id: 'q14_5', topic: 'p14', q: 'The lemons taste too ___. I cannot eat them.', zh: '這些檸檬吃起來太酸了，我吃不下去。', opts: ['sour', 'sourly', 'like sour', 'sourness'], ans: 0, reason: 'tastes（吃起來）是連綴動詞，後面接形容詞 sour。', key: '連綴動詞 + 形容詞；連綴動詞 + like + 名詞。' },
+      { id: 'q14_6', topic: 'p14', q: 'The old man drives very ___ on rainy days.', zh: '那位老先生在下雨天開車非常小心。', opts: ['carefully', 'careful', 'care', 'careless'], ans: 0, reason: 'drives 是一般動詞，修飾開車的動作要用副詞 carefully。', key: '判斷形容詞還是副詞：看前面的動詞是不是連綴動詞或 be 動詞。' },
+      { id: 'q14_7', topic: 'p14', q: 'This cotton sweater feels ___ and warm.', zh: '這件棉質毛衣摸起來柔軟又溫暖。', opts: ['soft', 'softly', 'like soft', 'softness'], ans: 0, reason: 'feels（摸起來／感覺起來）是連綴動詞，後面用形容詞 soft。', key: 'feel + adj（感覺起來…）。' },
+      { id: 'q14_8', topic: 'p14', q: 'Tim ran so ___ that he won the race.', zh: '提姆跑得非常快，所以贏得了比賽。', opts: ['fast', 'fastly', 'quicker', 'hardly'], ans: 0, reason: 'fast 的形容詞和副詞同形，沒有 fastly 這個字！', key: '形容詞與副詞同形：fast / hard / early / late（注意 hardly 是「幾乎不」）。' },
+      { id: 'q14_9', topic: 'p14', q: 'Your voice sounds ___ a famous singer on the phone.', zh: '你的聲音在電話裡聽起來像一位有名的歌手。', opts: ['like', 'at', 'with', 'to'], ans: 0, reason: 'a famous singer 是名詞，連綴動詞後面接名詞時要加 like（sounds like）。', key: '所有五感連綴動詞都可以 + like + 名詞！' },
+      { id: 'q14_10', topic: 'p14', q: 'Students must study ___ to get good grades.', zh: '學生必須用功讀書才能拿到好成績。', opts: ['hard', 'hardly', 'harder', 'hardness'], ans: 0, reason: '「用功地、努力地」副詞是 hard；hardly 的意思是「幾乎不」，語意相反。', key: 'study hard（用功讀書）；hardly（幾乎不，常考陷阱！）。' },
+
+      // ⑮ 比較級與最高級 (10)
+      { id: 'q15_1', topic: 'p15', q: 'Jack is ___ than his brother.', zh: '傑克比他的弟弟高。', opts: ['taller', 'tall', 'tallest', 'more tall'], ans: 0, reason: '句中有 than，代表是兩者比較，單音節形容詞 tall 加 er 變成 taller。', key: '看到 than → 找「比較級」（字尾 -er 或 more + 原級）。' },
+      { id: 'q15_2', topic: 'p15', q: 'This is the ___ movie I have ever seen.', zh: '這是我看過最好看的電影。', opts: ['best', 'better', 'good', 'most good'], ans: 0, reason: '前面有 the，代表三者以上最高級；good 的最高級是不規則變化 best。', key: '不規則必背：good/well → better → best；bad → worse → worst。' },
+      { id: 'q15_3', topic: 'p15', q: 'Math is ___ difficult than English for me.', zh: '對我來說，數學比英文更難。', opts: ['more', 'most', 'very', 'much'], ans: 0, reason: 'difficult 是多音節形容詞，搭配 than 的比較級要放 more（不可加 er）。', key: '三音節以上形容詞/副詞：比較級用 more + 原級；最高級用 the most + 原級。' },
+      { id: 'q15_4', topic: 'p15', q: 'Today is ___ colder than yesterday.', zh: '今天比昨天冷得多。', opts: ['much', 'very', 'more', 'so'], ans: 0, reason: '修飾「比較級（colder）」不可以用 very 或 more，要用 much / a lot / even / a little。', key: '私中必考陷阱：very 修飾原級；much / even / a lot 修飾比較級！' },
+      { id: 'q15_5', topic: 'p15', q: 'Amy is as ___ as her best friend.', zh: '艾咪和她最好的朋友一樣矮（高）。', opts: ['smart', 'smarter', 'smartest', 'more smart'], ans: 0, reason: 'as ... as 中間必須放形容詞或副詞的「原級」（smart），不可用比較級。', key: 'as + 原級 + as（和…一樣…）。' },
+      { id: 'q15_6', topic: 'p15', q: 'Which season is the ___ in Taiwan, spring, summer, or winter?', zh: '在台灣哪一個季節最熱：春天、夏天還是冬天？', opts: ['hottest', 'hotter', 'hot', 'most hot'], ans: 0, reason: '三者比較（spring, summer, or winter）用最高級；hot 雙寫 t 加 est 變成 hottest。', key: '三者以上或有 of all / in the class → 用 the + 最高級。' },
+      { id: 'q15_7', topic: 'p15', q: 'Kevin runs ___ than any other boy in his class.', zh: '凱文跑得比他班上其他任何男生都快。', opts: ['faster', 'fastest', 'fast', 'more fast'], ans: 0, reason: '句中有 than any other + 單數名詞，仍然使用「比較級 faster」來表達最高級的意思。', key: '比較級 + than any other + 單數名詞 ＝ 最高級的意思。' },
+      { id: 'q15_8', topic: 'p15', q: 'My bag is heavier than ___.', zh: '我的包包比你的包包重。', opts: ['yours', 'you', 'your', 'yourself'], ans: 0, reason: '比較對象必須一致：我的包包要跟「你的包包（your bag = yours）」比，不可只寫 you。', key: '比較對象要對等：My bag vs. yours（所有格代名詞）。' },
+      { id: 'q15_9', topic: 'p15', q: 'His cold is getting ___ today than yesterday.', zh: '他的感冒今天比昨天更嚴重了。', opts: ['worse', 'bad', 'worst', 'more bad'], ans: 0, reason: 'bad 的比較級是不規則變化 worse（不可寫成 more bad）。', key: 'bad / ill → worse → worst。' },
+      { id: 'q15_10', topic: 'p15', q: 'Lily is the ___ student of the three girls.', zh: '莉莉是這三個女生當中最用功的學生。', opts: ['most hard-working', 'more hard-working', 'hard-working', 'hardest-working'], ans: 0, reason: 'of the three girls 表示三者以上最高級，前面已有 the，填入 most hard-working。', key: '最高級常搭配 of + 數量 / in + 地點範圍。' },
+
+      // ⑯ 介系詞與量詞 (10)
+      { id: 'q16_1', topic: 'p16', q: 'The party starts ___ seven o’clock on Saturday evening.', zh: '派對在星期六晚上七點開始。', opts: ['at', 'on', 'in', 'to'], ans: 0, reason: '特定的時刻（幾點幾分）固定使用介系詞 at。', key: '時間口訣：in 年月季，on 星期日期特定日，at 幾點鐘與 noon/night。' },
+      { id: 'q16_2', topic: 'p16', q: 'My birthday is ___ October 10th.', zh: '我的生日是十月十日。', opts: ['on', 'in', 'at', 'of'], ans: 0, reason: '有明確的「月＋日（日期）」時，介系詞要用 on（只有月份才用 in）。', key: 'in October；on October 10th！' },
+      { id: 'q16_3', topic: 'p16', q: 'How ___ water do you drink every day?', zh: '你每天喝多少水？', opts: ['much', 'many', 'a few', 'few'], ans: 0, reason: 'water 是不可數名詞，詢問數量要用 How much。', key: 'How many + 可數複數名詞；How much + 不可數名詞。' },
+      { id: 'q16_4', topic: 'p16', q: 'I go to school ___ foot because my house is very close.', zh: '因為我家很近，所以我走路去上學。', opts: ['on', 'by', 'in', 'with'], ans: 0, reason: '只有「走路」固定用 on foot；搭車/搭捷運/騎腳踏車用 by bus / MRT / bike。', key: '交通工具陷阱：by + 交通工具（無冠詞），但「走路」固定是 on foot！' },
+      { id: 'q16_5', topic: 'p16', q: 'We have ___ apples left, so we don’t need to buy any.', zh: '我們還有一些蘋果剩著，所以不用買了。', opts: ['a few', 'a little', 'much', 'little'], ans: 0, reason: 'apples 是可數複數名詞，而且語意是「還有一些（肯定）」，要用 a few。', key: '可數用 a few（有一些）/ few（幾乎沒有）；不可數用 a little / little。' },
+      { id: 'q16_6', topic: 'p16', q: 'There isn’t ___ milk in the refrigerator.', zh: '冰箱裡沒有任何牛奶了。', opts: ['any', 'some', 'many', 'a few'], ans: 0, reason: '這是否定句（isn’t），表達「任何」通常用 any（不用 some）。', key: 'some 用於肯定句；any 用於否定句與疑問句。' },
+      { id: 'q16_7', topic: 'p16', q: 'It usually snows here ___ winter.', zh: '這裡冬天通常會下雪。', opts: ['in', 'on', 'at', 'by'], ans: 0, reason: '「季節（spring/summer/fall/winter）」前面固定用介系詞 in。', key: 'in + 年 / 月 / 季節。' },
+      { id: 'q16_8', topic: 'p16', q: 'How ___ students are there in your class?', zh: '你們班上有多少位學生？', opts: ['many', 'much', 'little', 'a little'], ans: 0, reason: 'students 是可數複數名詞，詢問數量用 How many。', key: 'How many + 複數可數名詞。' },
+      { id: 'q16_9', topic: 'p16', q: 'There is only ___ juice in the glass. Please pour some more.', zh: '杯子裡只有一點點果汁，請再倒一些。', opts: ['a little', 'a few', 'many', 'several'], ans: 0, reason: 'juice 是不可數名詞，「一點點」用 a little。', key: '不可數名詞的「一點點」用 a little。' },
+      { id: 'q16_10', topic: 'p16', q: 'Our family always eats mooncakes ___ the Moon Festival.', zh: '我們全家在中秋節總會吃月餅。', opts: ['on', 'in', 'at', 'to'], ans: 0, reason: '有 Festival 或 Day 的特定節日，介系詞用 on（on Christmas Day / on the Moon Festival）。', key: '特定節日通常搭配 on。' },
+
+      // ⑰ 連接詞與疑問詞 (10)
+      { id: 'q17_1', topic: 'p17', q: '___ it was raining heavily, they still played soccer outside.', zh: '雖然雨下得很大，他們仍然在外面踢足球。', opts: ['Although', 'Because', 'So', 'But'], ans: 0, reason: '前後兩句語氣轉折，且句首需要一個從屬連接詞，只有 Although（雖然）符合，而且後面不可再加 but。', key: '黃金鐵律：although 和 but 只能留一個；because 和 so 只能留一個！' },
+      { id: 'q17_2', topic: 'p17', q: '___ do you go to the dentist? — Twice a year.', zh: '你多久去看一次牙醫？ — 一年兩次。', opts: ['How often', 'How long', 'How far', 'How soon'], ans: 0, reason: '答句 Twice a year 表示「頻率」，詢問頻率固定用 How often。', key: '頻率（once a week / every day）→ How often。' },
+      { id: 'q17_3', topic: 'p17', q: '___ is it from your home to the train station? — About ten minutes’ walk.', zh: '從你家到火車站有多遠？ — 走路約十分鐘。', opts: ['How far', 'How long', 'How often', 'How old'], ans: 0, reason: '詢問兩地之間的「距離」固定用 How far。', key: 'How far 問距離；How long 問時間多久／物品多長。' },
+      { id: 'q17_4', topic: 'p17', q: 'I stayed up late last night, ___ I feel very sleepy now.', zh: '我昨晚熬夜了，所以我現在覺得很想睡。', opts: ['so', 'because', 'although', 'but'], ans: 0, reason: '前句是原因（熬夜），後句是結果（想睡），連接「結果」要用 so（前面加逗號）。', key: '原因 + , so + 結果；結果 + because + 原因。' },
+      { id: 'q17_5', topic: 'p17', q: '___ did it take you to finish the puzzle? — About two hours.', zh: '完成這個拼圖花了你多久？ — 大約兩小時。', opts: ['How long', 'How far', 'How often', 'How many'], ans: 0, reason: '答句 About two hours 是一段持續時間，問「多久」用 How long。', key: '問一段時間多久（for two hours）→ How long。' },
+      { id: 'q17_6', topic: 'p17', q: 'Please wash your hands ___ you eat dinner.', zh: '吃晚餐前請先洗手。', opts: ['before', 'after', 'but', 'so'], ans: 0, reason: '依常理是「吃飯前」洗手，故填入時間連接詞 before。', key: '時間連接詞：before（在…之前）/ after（在…之後）/ when（當…時）。' },
+      { id: 'q17_7', topic: 'p17', q: 'We didn’t go swimming ___ the water was too cold.', zh: '我們沒有去游泳，因為水太冷了。', opts: ['because', 'so', 'although', 'but'], ans: 0, reason: '後句 the water was too cold 是「原因」，連接原因要用 because。', key: '結果在前面、原因在後面時，中間用 because。' },
+      { id: 'q17_8', topic: 'p17', q: 'He is not only smart ___ also very kind.', zh: '他不僅聰明，而且非常善良。', opts: ['but', 'and', 'or', 'so'], ans: 0, reason: '固定關聯連接詞：not only A but also B（不僅 A 而且 B）。', key: '固定配對：not only...but also... / both...and... / either...or...。' },
+      { id: 'q17_9', topic: 'p17', q: 'Both Sam ___ Ben are on the school basketball team.', zh: '山姆和班兩個人都在學校籃球隊。', opts: ['and', 'or', 'but', 'also'], ans: 0, reason: 'Both A and B（A 和 B 兩者都…），後面動詞用複數 are。', key: 'Both A and B 搭配複數動詞！' },
+      { id: 'q17_10', topic: 'p17', q: 'Wait here ___ the rain stops.', zh: '在這裡等到雨停。', opts: ['until', 'because', 'so', 'but'], ans: 0, reason: '語意為「直到…」雨停，使用時間連接詞 until。', key: 'until 表示「直到…為止」。' },
+
+      // ⑱ 反身代名詞與使役動詞 (10)
+      { id: 'q18_1', topic: 'p18', q: 'My mom made me ___ my room before I watched TV.', zh: '我媽媽叫我在看電視前先打掃我的房間。', opts: ['clean', 'to clean', 'cleaning', 'cleaned'], ans: 0, reason: 'made 是使役動詞（make 的過去式），後面接「受詞 + 原形動詞 clean」，不可加 to。', key: '使役動詞（make / have / let）+ 受詞 + 原形動詞！' },
+      { id: 'q18_2', topic: 'p18', q: 'Be careful with the knife, or you might cut ___.', zh: '小心刀子，不然你可能會割傷你自己。', opts: ['yourself', 'you', 'your', 'yours'], ans: 0, reason: '主詞是 you，動作回到「自己身上」，要用反身代名詞 yourself。', key: '主詞與受詞是同一人時，受詞用反身代名詞（-self / -selves）。' },
+      { id: 'q18_3', topic: 'p18', q: 'Mr. Chen let us ___ early today.', zh: '陳老師今天讓我們早一點回家。', opts: ['leave', 'to leave', 'leaving', 'left'], ans: 0, reason: 'let 是使役動詞，後面接原形動詞 leave。', key: 'make / have / let + 受詞 + 原V（絕對不加 to！）。' },
+      { id: 'q18_4', topic: 'p18', q: 'The boys built the treehouse by ___.', zh: '那些男孩們靠自己蓋好了那個樹屋。', opts: ['themselves', 'theirselves', 'them', 'himself'], ans: 0, reason: 'they 的反身代名詞是 themselves（注意拼法不是 theirselves），by themselves 意為「靠他們自己」。', key: '反身代名詞常考拼法：myself / ourselves / yourself / yourselves / themselves。' },
+      { id: 'q18_5', topic: 'p18', q: 'The sad movie made everyone ___.', zh: '那部悲傷的電影讓大家都哭了。', opts: ['cry', 'to cry', 'crying', 'cried'], ans: 0, reason: 'made 是使役動詞，後面受詞 everyone 應接原形動詞 cry。', key: 'make + 受詞 + 原V（也可接形容詞：make me happy）。' },
+      { id: 'q18_6', topic: 'p18', q: 'Dad had my brother ___ the car yesterday afternoon.', zh: '爸爸昨天下午叫我弟弟去洗車。', opts: ['wash', 'to wash', 'washing', 'washed'], ans: 0, reason: 'had 是使役動詞（have 的過去式），後面接原形動詞 wash。', key: 'have / had + 人 + 原V（叫某人去做某事）。' },
+      { id: 'q18_7', topic: 'p18', q: 'Did you enjoy ___ at the party last night, kids?', zh: '孩子們，你們昨晚在派對上玩得開心嗎？', opts: ['yourselves', 'yourself', 'themselves', 'ourselves'], ans: 0, reason: '句尾稱呼 kids（複數「你們」），因此「玩得開心」要用 enjoy yourselves。', key: '單數用 yourself；複數（你們）用 yourselves！' },
+      { id: 'q18_8', topic: 'p18', q: 'Emma taught ___ how to play the ukulele online.', zh: '艾瑪在網路上自學怎麼彈烏克麗麗。', opts: ['herself', 'her', 'she', 'hers'], ans: 0, reason: '主詞是 Emma（女生），「自學」是教導自己，用反身代名詞 herself。', key: 'teach oneself（自學）；enjoy oneself（玩得開心）。' },
+      { id: 'q18_9', topic: 'p18', q: 'Please have Kevin ___ me back as soon as he arrives.', zh: '凱文一到請叫他回電話給我。', opts: ['call', 'to call', 'calling', 'called'], ans: 0, reason: 'have 在此為使役動詞（請／叫某人），後面接原形動詞 call。', key: 'make / have / let + 人 + 原V。' },
+      { id: 'q18_10', topic: 'p18', q: 'Help ___ to some cookies and tea, everyone!', zh: '各位請別客氣，自己拿些餅乾和茶喝吧！', opts: ['yourselves', 'yourself', 'myself', 'themselves'], ans: 0, reason: '對象是 everyone（大家、複數的你們），固定片語「別客氣自便」用 Help yourselves。', key: 'Help yourself (單數) / Help yourselves (複數) to + 食物。' }
+    ];
+
+    const STORAGE_KEY = 'english_grammar_quiz_9topics_v1';
+
+    let state = {
+      usedIds: [],
+      wrongIds: [],
+      totalAnswered: 0,
+      totalCorrect: 0,
+      selectedTopics: TOPICS.map(t => t.id),
+      selectedCount: '10',
+      // Runtime session
+      sessionMode: 'normal', // 'normal' | 'wrong'
+      sessionQuestions: [],
+      sessionIndex: 0,
+      sessionScore: 0,
+      sessionStreak: 0,
+      sessionWrongItems: [],
+      answeredCurrent: false,
+      currentShuffledOpts: []
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.usedIds = Array.isArray(parsed.usedIds) ? parsed.usedIds : [];
+          state.wrongIds = Array.isArray(parsed.wrongIds) ? parsed.wrongIds : [];
+          state.totalAnswered = Number(parsed.totalAnswered) || 0;
+          state.totalCorrect = Number(parsed.totalCorrect) || 0;
+        }
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          usedIds: state.usedIds,
+          wrongIds: state.wrongIds,
+          totalAnswered: state.totalAnswered,
+          totalCorrect: state.totalCorrect
+        }));
+      } catch (e) {}
+    }
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.add('opacity-0'), 2200);
+    }
+
+    function switchView(viewId) {
+      ['view-home', 'view-quiz', 'view-summary', 'view-notes', 'view-wrong'].forEach(id => {
+        document.getElementById(id).classList.toggle('hidden', id !== viewId);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function getTopic(id) {
+      return TOPICS.find(t => t.id === id);
+    }
+
+    function renderHome() {
+      const total = QUESTIONS.length;
+      const practiced = state.usedIds.length;
+      document.getElementById('stat-practiced').textContent = practiced;
+      document.getElementById('stat-total').textContent = total;
+      document.getElementById('stat-progress-bar').style.width = `${Math.round((practiced / total) * 100)}%`;
+      document.getElementById('stat-wrong').textContent = state.wrongIds.length;
+      document.getElementById('header-wrong-count').textContent = state.wrongIds.length;
+      document.getElementById('stat-accuracy').textContent =
+        state.totalAnswered > 0 ? `${Math.round((state.totalCorrect / state.totalAnswered) * 100)}%` : '--%';
+
+      const grid = document.getElementById('topic-grid');
+      grid.innerHTML = '';
+      TOPICS.forEach(t => {
+        const topicQs = QUESTIONS.filter(q => q.topic === t.id);
+        const doneCount = topicQs.filter(q => state.usedIds.includes(q.id)).length;
+        const selected = state.selectedTopics.includes(t.id);
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = `text-left p-3.5 rounded-xl border transition flex flex-col justify-between gap-2 ${
+          selected
+            ? 'border-indigo-500 bg-indigo-50/70 ring-1 ring-indigo-500'
+            : 'border-slate-200 bg-white hover:border-slate-300'
+        }`;
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="inline-block text-[10px] font-semibold px-1.5 py-0.5 rounded mb-1 ${t.group === 'ext' ? 'bg-emerald-100 text-emerald-700' : 'bg-indigo-100 text-indigo-700'}">${t.group === 'ext' ? '國二下延伸' : '老師筆記'}</span>
+              <div class="font-bold text-slate-900 text-sm">${t.num} ${t.title}</div>
+            </div>
+            <span class="w-5 h-5 rounded-md flex items-center justify-center text-xs font-bold shrink-0 ${
+              selected ? 'bg-indigo-600 text-white' : 'border border-slate-300 text-transparent'
+            }">✓</span>
+          </div>
+          <div class="text-xs text-slate-600 font-medium">${t.formula}</div>
+          <div class="flex items-center justify-between text-[11px] text-slate-500 pt-1">
+            <span>已練 ${doneCount} / ${topicQs.length}</span>
+            <span class="text-indigo-600 font-semibold">${topicQs.length - doneCount === 0 ? '已完成' : `剩 ${topicQs.length - doneCount} 題`}</span>
+          </div>
+        `;
+        card.addEventListener('click', () => {
+          if (state.selectedTopics.includes(t.id)) {
+            state.selectedTopics = state.selectedTopics.filter(id => id !== t.id);
+          } else {
+            state.selectedTopics.push(t.id);
+          }
+          renderHome();
+        });
+        grid.appendChild(card);
+      });
+    }
+
+    function startQuiz(mode = 'normal', customQuestions = null) {
+      state.sessionMode = mode;
+      let pool = [];
+
+      if (customQuestions && customQuestions.length > 0) {
+        pool = shuffle(customQuestions);
+      } else if (mode === 'wrong') {
+        pool = shuffle(QUESTIONS.filter(q => state.wrongIds.includes(q.id)));
+        if (pool.length === 0) {
+          showToast('目前沒有錯題需要複習 🎉');
+          return;
+        }
+      } else {
+        if (state.selectedTopics.length === 0) {
+          showToast('請至少勾選 1 個文法重點！');
+          return;
+        }
+        const topicPool = QUESTIONS.filter(q => state.selectedTopics.includes(q.topic));
+        let unused = topicPool.filter(q => !state.usedIds.includes(q.id));
+        if (unused.length === 0) {
+          // Reset only selected topics' used status
+          const selectedIds = new Set(topicPool.map(q => q.id));
+          state.usedIds = state.usedIds.filter(id => !selectedIds.has(id));
+          saveState();
+          unused = topicPool;
+          showToast('所選範圍已完成一輪，已為你重新洗牌！');
+        }
+        pool = shuffle(unused);
+        if (state.selectedCount !== 'all') {
+          const limit = Number(state.selectedCount);
+          pool = pool.slice(0, Math.min(limit, pool.length));
+        }
+      }
+
+      state.sessionQuestions = pool;
+      state.sessionIndex = 0;
+      state.sessionScore = 0;
+      state.sessionStreak = 0;
+      state.sessionWrongItems = [];
+      state.answeredCurrent = false;
+
+      document.getElementById('quiz-mode-badge').textContent =
+        mode === 'wrong' ? '錯題複習' : (state.selectedTopics.length === TOPICS.length ? '綜合練習' : `自選 ${state.selectedTopics.length} 個文法點`);
+      switchView('view-quiz');
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const q = state.sessionQuestions[state.sessionIndex];
+      const t = getTopic(q.topic);
+      state.answeredCurrent = false;
+
+      document.getElementById('quiz-current-idx').textContent = state.sessionIndex + 1;
+      document.getElementById('quiz-total-idx').textContent = state.sessionQuestions.length;
+      document.getElementById('quiz-score').textContent = state.sessionScore;
+      document.getElementById('quiz-streak').textContent = state.sessionStreak;
+      document.getElementById('quiz-progress-bar').style.width =
+        `${Math.round(((state.sessionIndex) / state.sessionQuestions.length) * 100)}%`;
+
+      document.getElementById('q-topic-tag').textContent = `${t.num} ${t.title}`;
+      const hintBox = document.getElementById('q-hint-box');
+      hintBox.classList.add('hidden');
+      hintBox.textContent = `公式提醒：${t.formula}`;
+
+      document.getElementById('q-prompt').innerHTML = q.q.replace('___', '<span class="blank-slot" id="blank-slot">&nbsp;</span>');
+      document.getElementById('q-zh').textContent = q.zh;
+
+      const fb = document.getElementById('q-feedback');
+      fb.classList.add('hidden');
+
+      // Shuffle options while remembering which is correct
+      const indexedOpts = q.opts.map((text, idx) => ({ text, isCorrect: idx === q.ans }));
+      state.currentShuffledOpts = shuffle(indexedOpts);
+
+      const optsContainer = document.getElementById('q-options');
+      optsContainer.innerHTML = '';
+      const labels = ['A', 'B', 'C', 'D'];
+      state.currentShuffledOpts.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.idx = i;
+        btn.className = 'option-btn text-left p-4 rounded-xl border-2 border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50/40 transition flex items-center gap-3';
+        btn.innerHTML = `
+          <span class="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 font-bold text-sm flex items-center justify-center shrink-0">${labels[i]}</span>
+          <span class="font-semibold text-slate-800 text-base">${opt.text}</span>
+        `;
+        btn.addEventListener('click', () => handleAnswer(i));
+        optsContainer.appendChild(btn);
+      });
+    }
+
+    function handleAnswer(selectedIdx) {
+      if (state.answeredCurrent) return;
+      state.answeredCurrent = true;
+
+      const q = state.sessionQuestions[state.sessionIndex];
+      const chosen = state.currentShuffledOpts[selectedIdx];
+      const correctOpt = state.currentShuffledOpts.find(o => o.isCorrect);
+      const isCorrect = chosen.isCorrect;
+
+      // Update blank slot
+      const blank = document.getElementById('blank-slot');
+      if (blank) {
+        blank.textContent = correctOpt.text;
+        blank.className = `inline-block px-2 py-0.5 mx-1 rounded-md font-bold ${
+          isCorrect ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
+        }`;
+      }
+
+      // Highlight buttons
+      const buttons = document.querySelectorAll('#q-options .option-btn');
+      buttons.forEach((btn, i) => {
+        btn.disabled = true;
+        const opt = state.currentShuffledOpts[i];
+        const badge = btn.querySelector('span');
+        if (opt.isCorrect) {
+          btn.className = 'option-btn text-left p-4 rounded-xl border-2 border-emerald-500 bg-emerald-50 flex items-center gap-3';
+          badge.className = 'w-8 h-8 rounded-lg bg-emerald-600 text-white font-bold text-sm flex items-center justify-center shrink-0';
+        } else if (i === selectedIdx && !isCorrect) {
+          btn.className = 'option-btn text-left p-4 rounded-xl border-2 border-rose-500 bg-rose-50 flex items-center gap-3';
+          badge.className = 'w-8 h-8 rounded-lg bg-rose-600 text-white font-bold text-sm flex items-center justify-center shrink-0';
+        } else {
+          btn.className = 'option-btn text-left p-4 rounded-xl border-2 border-slate-100 bg-slate-50 opacity-60 flex items-center gap-3';
+        }
+      });
+
+      // Record stats
+      if (!state.usedIds.includes(q.id)) state.usedIds.push(q.id);
+      state.totalAnswered++;
+
+      if (isCorrect) {
+        state.totalCorrect++;
+        state.sessionScore++;
+        state.sessionStreak++;
+        if (state.sessionMode === 'wrong') {
+          state.wrongIds = state.wrongIds.filter(id => id !== q.id);
+        }
+      } else {
+        state.sessionStreak = 0;
+        if (!state.wrongIds.includes(q.id)) state.wrongIds.push(q.id);
+        state.sessionWrongItems.push({ q, chosenText: chosen.text, correctText: correctOpt.text });
+      }
+      saveState();
+
+      document.getElementById('quiz-score').textContent = state.sessionScore;
+      document.getElementById('quiz-streak').textContent = state.sessionStreak;
+      document.getElementById('header-wrong-count').textContent = state.wrongIds.length;
+      document.getElementById('quiz-progress-bar').style.width =
+        `${Math.round(((state.sessionIndex + 1) / state.sessionQuestions.length) * 100)}%`;
+
+      // Show feedback
+      const fb = document.getElementById('q-feedback');
+      const fbTitle = document.getElementById('fb-title');
+      const fbPill = document.getElementById('fb-answer-pill');
+      const fbReasonWrap = document.getElementById('fb-reason-wrap');
+      const fbReason = document.getElementById('fb-reason');
+      const fbKey = document.getElementById('fb-keypoint');
+
+      if (isCorrect) {
+        fb.className = 'rounded-xl p-4 sm:p-5 border border-emerald-200 bg-emerald-50 space-y-3 fade-in';
+        fbTitle.className = 'text-base font-bold text-emerald-800';
+        fbTitle.textContent = state.sessionMode === 'wrong' ? '🎉 答對了！這題已移出錯題本' : '✅ 答對了！很棒！';
+        fbPill.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-200 text-emerald-900';
+        fbPill.textContent = `正確答案：${correctOpt.text}`;
+        fbReasonWrap.classList.add('hidden');
+      } else {
+        fb.className = 'rounded-xl p-4 sm:p-5 border border-rose-200 bg-rose-50 space-y-3 fade-in';
+        fbTitle.className = 'text-base font-bold text-rose-800';
+        fbTitle.textContent = '❌ 答錯了，看看原因再記起來！';
+        fbPill.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-rose-200 text-rose-900';
+        fbPill.textContent = `正確答案：${correctOpt.text}`;
+        fbReasonWrap.classList.remove('hidden');
+        fbReason.className = 'text-sm text-rose-900 leading-relaxed';
+        fbReason.textContent = `你選了「${chosen.text}」。${q.reason}`;
+      }
+      fbKey.textContent = q.key;
+
+      const nextBtn = document.getElementById('next-q-btn');
+      nextBtn.textContent = state.sessionIndex === state.sessionQuestions.length - 1 ? '查看成績 →' : '下一題 →';
+      fb.classList.remove('hidden');
+    }
+
+    function nextQuestion() {
+      if (!state.answeredCurrent) return;
+      if (state.sessionIndex < state.sessionQuestions.length - 1) {
+        state.sessionIndex++;
+        renderQuestion();
+      } else {
+        renderSummary();
+      }
+    }
+
+    function renderSummary() {
+      const total = state.sessionQuestions.length;
+      const score = state.sessionScore;
+      const acc = Math.round((score / total) * 100);
+      document.getElementById('sum-score').textContent = `${score}/${total}`;
+      document.getElementById('sum-acc').textContent = `${acc}%`;
+
+      const emoji = acc >= 90 ? '🏆' : acc >= 70 ? '👏' : acc >= 50 ? '💪' : '📘';
+      const sub = acc >= 90 ? '太厲害了！這些文法已經很熟練！' : acc >= 70 ? '表現不錯，把錯題再看一次會更穩！' : '多練習幾次一定會進步，加油！';
+      document.getElementById('sum-emoji').textContent = emoji;
+      document.getElementById('sum-subtitle').textContent = sub;
+
+      const retryBtn = document.getElementById('sum-retry-wrong-btn');
+      const reviewWrap = document.getElementById('sum-wrong-review');
+      const reviewList = document.getElementById('sum-wrong-list');
+
+      if (state.sessionWrongItems.length > 0) {
+        retryBtn.classList.remove('hidden');
+        reviewWrap.classList.remove('hidden');
+        reviewList.innerHTML = '';
+        state.sessionWrongItems.forEach(item => {
+          const t = getTopic(item.q.topic);
+          const div = document.createElement('div');
+          div.className = 'p-4 rounded-xl bg-rose-50/70 border border-rose-200 space-y-1.5';
+          div.innerHTML = `
+            <div class="text-xs font-semibold text-rose-700">${t.num} ${t.title}</div>
+            <div class="font-semibold text-slate-900">${item.q.q.replace('___', `<span class="underline text-emerald-700 font-bold">${item.correctText}</span>`)}</div>
+            <div class="text-xs text-slate-600">你的選擇：<span class="line-through text-rose-600">${item.chosenText}</span> ・ 正解：<span class="font-bold text-emerald-700">${item.correctText}</span></div>
+            <div class="text-sm text-rose-900 pt-1"><strong>原因：</strong>${item.q.reason}</div>
+            <div class="text-sm text-indigo-900"><strong>要點：</strong>${item.q.key}</div>
+          `;
+          reviewList.appendChild(div);
+        });
+      } else {
+        retryBtn.classList.add('hidden');
+        reviewWrap.classList.add('hidden');
+      }
+      switchView('view-summary');
+    }
+
+    function renderNotes() {
+      const list = document.getElementById('notes-list');
+      list.innerHTML = '';
+      TOPICS.forEach(t => {
+        const card = document.createElement('div');
+        card.className = 'bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-2.5';
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-bold text-slate-900">${t.num} ${t.title}</h3>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${t.group === 'ext' ? 'bg-emerald-100 text-emerald-700' : 'bg-indigo-100 text-indigo-700'}">${t.group === 'ext' ? '國二下延伸' : '老師筆記'}</span>
+          </div>
+          <div class="text-sm font-bold text-indigo-700 bg-indigo-50 px-3 py-1.5 rounded-lg inline-block">${t.formula}</div>
+          <p class="text-sm text-slate-700 whitespace-pre-line leading-relaxed">${t.note}</p>
+          <div class="text-xs text-slate-500 bg-slate-50 p-2.5 rounded-lg border border-slate-100">
+            <strong class="text-slate-700">例句：</strong>${t.example}
+          </div>
+        `;
+        list.appendChild(card);
+      });
+      switchView('view-notes');
+    }
+
+    function renderWrongBank() {
+      const container = document.getElementById('wrong-list-container');
+      const practiceBtn = document.getElementById('practice-wrong-all-btn');
+      const wrongQs = QUESTIONS.filter(q => state.wrongIds.includes(q.id));
+      container.innerHTML = '';
+
+      if (wrongQs.length === 0) {
+        practiceBtn.classList.add('hidden');
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl p-10 text-center border border-slate-200 text-slate-500 space-y-2">
+            <div class="text-4xl">✨</div>
+            <p class="font-semibold text-slate-700">目前沒有任何錯題！</p>
+            <p class="text-sm">繼續練習，答錯的題目會自動收集在這裡。</p>
+          </div>
+        `;
+      } else {
+        practiceBtn.classList.remove('hidden');
+        wrongQs.forEach(q => {
+          const t = getTopic(q.topic);
+          const ansText = q.opts[q.ans];
+          const div = document.createElement('div');
+          div.className = 'bg-white rounded-2xl p-4 sm:p-5 border border-rose-200 shadow-sm space-y-2';
+          div.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700">${t.num} ${t.title}</span>
+              <button class="remove-wrong-btn text-xs text-slate-400 hover:text-rose-600 transition" data-id="${q.id}">移出錯題本</button>
+            </div>
+            <p class="font-semibold text-slate-900">${q.q.replace('___', `<span class="text-emerald-700 underline font-bold">${ansText}</span>`)}</p>
+            <p class="text-xs text-slate-500">${q.zh}</p>
+            <p class="text-sm text-rose-900 bg-rose-50/70 p-2.5 rounded-lg"><strong>原因：</strong>${q.reason}</p>
+            <p class="text-sm text-indigo-900 bg-indigo-50/70 p-2.5 rounded-lg"><strong>解題要點：</strong>${q.key}</p>
+          `;
+          div.querySelector('.remove-wrong-btn').addEventListener('click', () => {
+            state.wrongIds = state.wrongIds.filter(id => id !== q.id);
+            saveState();
+            document.getElementById('header-wrong-count').textContent = state.wrongIds.length;
+            renderWrongBank();
+          });
+          container.appendChild(div);
+        });
+      }
+      switchView('view-wrong');
+    }
+
+    // Bind Events
+    document.getElementById('nav-home-btn').addEventListener('click', () => { renderHome(); switchView('view-home'); });
+    document.getElementById('nav-notes-btn').addEventListener('click', renderNotes);
+    document.getElementById('nav-wrong-btn').addEventListener('click', renderWrongBank);
+    document.getElementById('notes-back-btn').addEventListener('click', () => { renderHome(); switchView('view-home'); });
+    document.getElementById('wrong-back-btn').addEventListener('click', () => { renderHome(); switchView('view-home'); });
+    document.getElementById('quit-quiz-btn').addEventListener('click', () => { renderHome(); switchView('view-home'); });
+
+    document.getElementById('select-all-btn').addEventListener('click', () => {
+      state.selectedTopics = TOPICS.map(t => t.id);
+      renderHome();
+    });
+    document.getElementById('select-core-btn').addEventListener('click', () => {
+      state.selectedTopics = TOPICS.filter(t => t.group !== 'ext').map(t => t.id);
+      renderHome();
+    });
+    document.getElementById('select-ext-btn').addEventListener('click', () => {
+      state.selectedTopics = TOPICS.filter(t => t.group === 'ext').map(t => t.id);
+      renderHome();
+    });
+    document.getElementById('clear-all-btn').addEventListener('click', () => {
+      state.selectedTopics = [];
+      renderHome();
+    });
+
+    document.querySelectorAll('.count-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.selectedCount = btn.dataset.count;
+        document.querySelectorAll('.count-btn').forEach(b => {
+          const active = b.dataset.count === state.selectedCount;
+          b.className = `count-btn px-3.5 py-1.5 rounded-lg text-sm font-medium border transition ${
+            active ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+          }`;
+        });
+      });
+    });
+
+    document.getElementById('start-quiz-btn').addEventListener('click', () => startQuiz('normal'));
+    document.getElementById('practice-wrong-all-btn').addEventListener('click', () => startQuiz('wrong'));
+    document.getElementById('hint-toggle-btn').addEventListener('click', () => {
+      document.getElementById('q-hint-box').classList.toggle('hidden');
+    });
+    document.getElementById('next-q-btn').addEventListener('click', nextQuestion);
+
+    document.getElementById('sum-home-btn').addEventListener('click', () => { renderHome(); switchView('view-home'); });
+    document.getElementById('sum-next-batch-btn').addEventListener('click', () => startQuiz('normal'));
+    document.getElementById('sum-retry-wrong-btn').addEventListener('click', () => {
+      startQuiz('wrong', state.sessionWrongItems.map(item => item.q));
+    });
+
+    // Reset modal
+    document.getElementById('reset-progress-btn').addEventListener('click', () => {
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    });
+    document.getElementById('modal-cancel-btn').addEventListener('click', () => {
+      document.getElementById('confirm-modal').classList.add('hidden');
+    });
+    document.getElementById('modal-confirm-btn').addEventListener('click', () => {
+      state.usedIds = [];
+      state.wrongIds = [];
+      state.totalAnswered = 0;
+      state.totalCorrect = 0;
+      saveState();
+      document.getElementById('confirm-modal').classList.add('hidden');
+      renderHome();
+      showToast('已重置全部練習紀錄！');
+    });
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', (e) => {
+      if (document.getElementById('view-quiz').classList.contains('hidden')) return;
+      const key = e.key.toLowerCase();
+      if (!state.answeredCurrent) {
+        const map = { '1': 0, '2': 1, '3': 2, '4': 3, 'a': 0, 'b': 1, 'c': 2, 'd': 3 };
+        if (key in map && map[key] < state.currentShuffledOpts.length) {
+          handleAnswer(map[key]);
+        }
+      } else if (key === 'enter' || key === ' ') {
+        e.preventDefault();
+        nextQuestion();
+      }
+    });
+
+    // Init
+    loadState();
+    renderHome();
+  </script>
+</body>
+</html>
